@@ -1,0 +1,740 @@
+/* ==========================================================================
+   Capa visual compartida — Granja Escuela Cuna
+   Identidad: verde agua/menta + coral (como granjaescuela.com), amable y pulida.
+   ========================================================================== */
+
+:root {
+    --ui-ink: #0f2a22;
+    --ui-ink-soft: #3e5349;
+    --ui-teal-700: #18755e;
+    --ui-teal-600: #1e8f72;
+    --ui-teal-500: #2fae8c;
+    --ui-teal-400: #5ecdaa;
+    --ui-mint: #7ad6b7;
+    --ui-coral: #ff7c5a;
+    --ui-coral-deep: #f25f38;
+    --ui-cream: #fbfdfc;
+    --ui-line: rgba(30, 143, 114, .16);
+    --ui-shadow-sm: 0 8px 24px rgba(15, 42, 34, .07);
+    --ui-shadow: 0 18px 45px rgba(15, 42, 34, .10);
+    --ui-shadow-lg: 0 30px 60px rgba(15, 42, 34, .16);
+    --ui-ease: cubic-bezier(.22, .61, .36, 1);
+
+    /* Fondo por defecto (neutro) */
+    --bg-base: #fbfdfc;
+    --bg-1: rgba(122, 214, 183, .32);
+    --bg-2: rgba(255, 199, 181, .22);
+    --bg-3: rgba(122, 214, 183, .2);
+    --dots: rgba(30, 143, 114, .12);
+    --footer-tint: rgba(217, 243, 232, .55);
+}
+
+/* Temas de fondo por temporada */
+body.tema-invierno {
+    --bg-base: #eef6ff;
+    --bg-1: rgba(120, 178, 255, .40);
+    --bg-2: rgba(180, 214, 255, .30);
+    --bg-3: rgba(120, 178, 255, .22);
+    --dots: rgba(60, 110, 190, .14);
+    --footer-tint: rgba(205, 228, 255, .65);
+}
+
+body.tema-easter {
+    --bg-base: #f0faf3;
+    --bg-1: rgba(130, 215, 160, .38);
+    --bg-2: rgba(190, 240, 195, .28);
+    --bg-3: rgba(130, 215, 160, .22);
+    --dots: rgba(40, 140, 80, .12);
+    --footer-tint: rgba(205, 242, 214, .65);
+}
+
+body.tema-verano {
+    --bg-base: #fff6ee;
+    --bg-1: rgba(255, 180, 120, .45);
+    --bg-2: rgba(255, 150, 110, .30);
+    --bg-3: rgba(255, 190, 130, .25);
+    --dots: rgba(210, 100, 50, .12);
+    --footer-tint: rgba(255, 222, 195, .7);
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+/* ---------- Fondo: papel fresco con velos orgánicos ---------- */
+body {
+    background:
+        radial-gradient(48rem 32rem at 12% -4%, var(--bg-1), transparent 60%),
+        radial-gradient(42rem 30rem at 100% 6%, var(--bg-2), transparent 55%),
+        radial-gradient(38rem 30rem at 50% 110%, var(--bg-3), transparent 60%),
+        var(--bg-base) !important;
+    color: var(--ui-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Rejilla de puntos sutil */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .28;
+    background-image: radial-gradient(var(--dots) .7px, transparent .7px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+/* Grano muy sutil para calidez */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Tipografía ---------- */
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -.012em;
+}
+
+h1, h2 {
+    text-wrap: balance;
+}
+
+p {
+    letter-spacing: -.002em;
+}
+
+/* ---------- Selección / scrollbar ---------- */
+::selection {
+    background: rgba(122, 214, 183, .3);
+    color: var(--ui-ink);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(30, 143, 114, .32) transparent;
+}
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: rgba(30, 143, 114, .28);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(30, 143, 114, .45);
+    background-clip: content-box;
+}
+
+/* ---------- Foco accesible y armonioso ---------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid rgba(47, 174, 140, .5);
+    outline-offset: 2px;
+}
+
+/* ---------- Navegación ---------- */
+nav {
+    box-shadow: 0 10px 30px rgba(15, 42, 34, .06);
+}
+
+/* Cristal con ligera profundidad (solo navegación pública) */
+nav.backdrop-blur-md {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .74)) !important;
+}
+
+/* Línea degradada en el borde inferior */
+nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(47, 174, 140, .35) 30%, rgba(255, 124, 90, .4) 70%, transparent);
+}
+
+nav .h-24 { height: 5.25rem; }
+
+nav img.rounded-full {
+    box-shadow: 0 6px 16px rgba(21, 92, 75, .2);
+    transition: transform .4s var(--ui-ease), box-shadow .4s var(--ui-ease);
+}
+
+nav a:hover img.rounded-full { transform: rotate(-5deg) scale(1.06); }
+
+nav a, nav button {
+    transition: color .22s ease, background-color .22s ease, transform .22s ease, box-shadow .22s ease !important;
+}
+
+nav .hidden.md\:flex > a:not([class*="bg-secondary"])::after {
+    content: '';
+    display: block;
+    height: 2px;
+    width: 0;
+    margin: 3px auto -5px;
+    border-radius: 99px;
+    background: currentColor;
+    transition: width .28s var(--ui-ease);
+}
+
+nav .hidden.md\:flex > a:not([class*="bg-secondary"]):hover::after { width: 100%; }
+
+/* ---------- Botones: degradados suaves ---------- */
+.bg-primary-500 {
+    background-image: linear-gradient(135deg, #3fbd98 0%, #2fae8c 52%, #1e8f72 100%) !important;
+}
+.bg-primary-600 {
+    background-image: linear-gradient(135deg, #239a7d 0%, #1e8f72 55%, #18755e 100%) !important;
+}
+.bg-secondary {
+    background-image: linear-gradient(135deg, #ff9c82 0%, #ff7c5a 52%, #f25f38 100%) !important;
+}
+.bg-winter-500 {
+    background-image: linear-gradient(135deg, #38bdf8 0%, #0288d1 52%, #0369a1 100%) !important;
+}
+
+button, a[class*="rounded-full"], a[class*="rounded-2xl"] {
+    transition: transform .25s var(--ui-ease), box-shadow .25s var(--ui-ease), filter .25s ease !important;
+}
+button:hover, a[class*="rounded-full"]:hover, a[class*="rounded-2xl"]:hover { filter: saturate(1.06) brightness(1.02); }
+button:active, a[class*="rounded-full"]:active, a[class*="rounded-2xl"]:active { transform: translateY(1px) scale(.985); }
+
+/* ---------- Tarjetas ---------- */
+main > div > .bg-white,
+.max-w-7xl > .bg-white.rounded-3xl,
+.lg\:col-span-4.bg-white,
+.bg-white.rounded-3xl.border {
+    box-shadow: var(--ui-shadow);
+}
+
+.group[class*="rounded-3xl"],
+.bg-white.rounded-3xl.border,
+.bg-white.rounded-3xl.p-6,
+.bg-white\/90 {
+    border-color: rgba(30, 143, 114, .10) !important;
+    box-shadow: var(--ui-shadow-sm);
+}
+
+.group[class*="rounded-3xl"] {
+    transition: transform .45s var(--ui-ease), box-shadow .45s ease, border-color .45s ease !important;
+}
+
+.group[class*="rounded-3xl"]:hover {
+    transform: translateY(-8px) !important;
+    box-shadow: var(--ui-shadow-lg) !important;
+    border-color: rgba(30, 143, 114, .2) !important;
+}
+
+.group img { transition: transform .8s var(--ui-ease) !important; }
+.group:hover img { transform: scale(1.07); }
+
+/* ---------- Formularios ---------- */
+input, select, textarea {
+    background-color: rgba(255, 255, 255, .92) !important;
+    box-shadow: 0 2px 0 rgba(15, 42, 34, .02);
+    transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease !important;
+}
+
+input:hover, select:hover, textarea:hover { border-color: rgba(30, 143, 114, .28); }
+
+input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 4px rgba(47, 174, 140, .13) !important;
+    border-color: rgba(47, 174, 140, .55) !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- Tablas (panel) ---------- */
+table tbody tr { transition: background-color .2s ease, transform .2s ease; }
+table tbody tr:hover { transform: scale(1.003); background-color: rgba(122, 214, 183, .12); }
+
+/* ---------- Barra de acento bajo los títulos ---------- */
+.h-1\.5 {
+    background-image: linear-gradient(90deg, var(--ui-teal-500), var(--ui-coral)) !important;
+}
+
+/* ---------- Hero (portada) ---------- */
+header video {
+    object-fit: cover;
+    object-position: center;
+    /* Recorta las bandas negras incrustadas del vídeo (74/69 px arriba/abajo). */
+    transform: scale(1.28);
+    transform-origin: center;
+}
+
+header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 18%, transparent 55%, rgba(0, 0, 0, .35) 100%);
+}
+
+header img.animate-kenburns {
+    filter: saturate(1.04) contrast(1.02);
+}
+
+/* ---------- Pie de página ---------- */
+footer {
+    background:
+        linear-gradient(180deg, rgba(251, 253, 252, 0) 0%, var(--footer-tint) 100%) !important;
+}
+
+/* ---------- Revelado al hacer scroll ---------- */
+.ui-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .7s ease, transform .7s var(--ui-ease);
+}
+.ui-reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* ---------- Validación de formularios ---------- */
+input.is-invalid, select.is-invalid, textarea.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .12) !important;
+}
+.field-error {
+    color: #dc2626;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-top: .25rem;
+}
+
+/* ---------- Galería: preview grande al pasar el cursor ---------- */
+.gallery-preview {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: clamp(200px, 21vw, 320px);
+    height: clamp(250px, 27vw, 400px);
+    pointer-events: none;
+    z-index: 70;
+    will-change: transform, opacity;
+}
+
+.gallery-preview__inner {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 24px 60px rgba(15, 42, 34, .28);
+}
+
+.gallery-preview__inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-grid > [data-img] { cursor: pointer; }
+
+/* Zoom contenido en la propia foto; el preview flota aparte */
+.gallery-grid [data-img] img {
+    transition: transform .55s var(--ui-ease) !important;
+}
+.gallery-grid [data-img]:hover img {
+    transform: scale(1.035) !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .gallery-preview { display: none !important; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+    nav .h-24 { height: 4.75rem; }
+    nav img.h-16 { height: 3rem; }
+    .group[class*="rounded-3xl"]:hover { transform: translateY(-5px) !important; }
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+    .ui-reveal { opacity: 1; transform: none; }
+}
+
+/* ==========================================================================
+   DIRECCIÓN «CUADERNO DE CAMPO» — capa de imprenta plana
+   Dos tintas de marca (menta y coral) sobre papel. Sin degradados, sin
+   sombras en reposo, sin cristal, sin píldoras de etiqueta. Las superficies
+   se separan por paso de tono, no por línea.
+   ========================================================================== */
+
+:root {
+    --paper: #fbfdfc;
+    --ink: #0f2a22;
+    --ink-soft: #3e5349;
+    --mint: #18755e;
+    --mint-field: #d9f3e8;
+    --coral: #cf4a26;
+    --coral-field: #ffe3da;
+    --sand-field: #f3efe6;
+}
+
+html { font-size: 16px; }
+
+body {
+    font-size: 1rem;
+    line-height: 1.6;
+    background: var(--bg-base) !important;
+    color: var(--ink);
+}
+
+/* Fuera el papel decorado: ni velos, ni puntos, ni grano */
+body::before,
+body::after { display: none !important; }
+
+/* ---------- Tinta y medida ---------- */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Raleway', sans-serif;
+    letter-spacing: -.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+p { max-width: 68ch; }
+
+/* Cuerpo legible: una sola escala de cinco pasos */
+.text-base {
+    font-size: 1.125rem !important;
+    line-height: 1.6 !important;
+}
+
+main p.text-sm,
+section p.text-sm,
+main p.text-xs,
+section p.text-xs {
+    font-size: .875rem !important;
+    line-height: 1.55 !important;
+}
+
+/* ---------- Sin degradados: dos tintas planas ---------- */
+.bg-primary-500,
+.bg-primary-600,
+.bg-secondary,
+.bg-winter-500,
+.h-1\.5 {
+    background-image: none !important;
+}
+
+.bg-primary-500 { background-color: #18755e !important; }
+.bg-primary-600 { background-color: #155c4b !important; }
+.bg-secondary   { background-color: #ff7c5a !important; color: #2b120b !important; }
+.bg-winter-500  { background-color: #075985 !important; }
+.bg-sky-500     { background-color: #0369a1 !important; }
+
+.hover\:bg-secondary-600:hover { background-color: #f25f38 !important; }
+.hover\:bg-primary-600:hover   { background-color: #155c4b !important; }
+
+/* ---------- Sin sombras en reposo ---------- */
+.shadow,
+.shadow-sm,
+.shadow-md,
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl,
+.shadow-inner,
+nav { box-shadow: none !important; }
+
+/* Lo que de verdad flota conserva sombra: menú y diálogo */
+nav .absolute.bg-white {
+    border: 1px solid rgba(15, 42, 34, .14) !important;
+    box-shadow: 0 18px 40px rgba(15, 42, 34, .12) !important;
+}
+.fixed.inset-0 .bg-white {
+    box-shadow: 0 30px 70px rgba(15, 42, 34, .24) !important;
+}
+
+/* ---------- Sin cristal ---------- */
+.backdrop-blur-sm,
+.backdrop-blur-md,
+.backdrop-blur {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+nav.backdrop-blur-md {
+    background: var(--paper) !important;
+    border-bottom: 0 !important;
+}
+
+nav::after { display: none !important; }
+
+/* ---------- Sin líneas decorativas ---------- */
+.border-gray-100,
+.border-gray-50,
+.border-primary-100\/50,
+.border-gray-200\/50,
+.border-t,
+.border-b,
+.border-y { border-color: transparent !important; }
+
+/* ---------- Esquinas: papel cuadrado, controles redondeados ---------- */
+.rounded-3xl,
+.rounded-\[2\.5rem\] { border-radius: 0 !important; }
+
+.rounded-2xl { border-radius: .375rem !important; }
+
+/* ---------- Botones: una sola forma, un solo tono ---------- */
+button,
+a[class*="rounded-full"] {
+    transition: background-color .2s ease, color .2s ease, transform .15s ease !important;
+}
+
+button:hover,
+a[class*="rounded-full"]:hover {
+    filter: none !important;
+}
+
+button:active,
+a[class*="rounded-full"]:active {
+    transform: translateY(1px) !important;
+}
+
+/* ---------- Fotografías: mismo trato, esquinas rectas ---------- */
+img { border-radius: 0; }
+
+.group:hover img { transform: none !important; }
+
+/* ---------- Formularios: la línea sí es información ---------- */
+input, select, textarea {
+    background-color: #fff !important;
+    box-shadow: none !important;
+    border-radius: .375rem !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 3px rgba(24, 117, 94, .18) !important;
+    transform: none !important;
+}
+
+/* ---------- Pie: dorso de la ficha ---------- */
+footer {
+    background: #f2f6f3;
+    background: color-mix(in srgb, var(--bg-base) 90%, var(--ink) 10%) !important;
+    border-top: 0 !important;
+}
+
+/* ---------- Entrada del hero: un solo gesto ---------- */
+header::after { display: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-in > * {
+        animation: campo-rise .7s cubic-bezier(.22, .61, .36, 1) both;
+    }
+    .hero-in > *:nth-child(2) { animation-delay: .08s; }
+    .hero-in > *:nth-child(3) { animation-delay: .16s; }
+    .hero-in > *:nth-child(4) { animation-delay: .24s; }
+
+    header video {
+        animation: campo-drift 26s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes campo-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes campo-drift {
+    from { transform: scale(1.26); }
+    to   { transform: scale(1.32); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    header img.hero-photo {
+        animation: campo-photo 28s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes campo-photo {
+    from { transform: scale(1.02); }
+    to   { transform: scale(1.09); }
+}
+
+/* ---------- Aviso de cookies: barra, no tarjeta ---------- */
+.cookie-bar {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 100;
+    background: var(--ink);
+    color: #f7faf8;
+    padding: 14px 20px;
+}
+
+.cookie-bar__inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.cookie-bar p {
+    margin: 0;
+    max-width: 70ch;
+    font-size: .875rem;
+    line-height: 1.45;
+    color: #dfe9e4;
+}
+
+.cookie-bar a { color: #fff; text-decoration: underline; }
+
+.cookie-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.cookie-bar button {
+    font-size: .875rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.cookie-bar__reject {
+    background: transparent;
+    color: #dfe9e4;
+    border: 1px solid rgba(255, 255, 255, .35);
+}
+
+.cookie-bar__accept {
+    background: #ff7c5a;
+    color: #2b120b;
+    border: 1px solid #ff7c5a;
+}
+
+@media (max-width: 767px) {
+    .cookie-bar { padding: 12px 16px; }
+    .cookie-bar__inner { flex-direction: column; align-items: stretch; gap: 12px; }
+    .cookie-bar p { font-size: .8125rem; }
+    .cookie-bar__actions { justify-content: flex-end; }
+    .cookie-bar button { padding: 9px 16px; }
+}
+
+.reveal-scope .text-sm {
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+}
+
+/* ---------- Secciones del cuaderno ---------- */
+.campo-field {
+    padding: clamp(72px, 9vw, 128px) 0;
+}
+
+.campo-band {
+    padding: clamp(56px, 7vw, 96px) 0;
+}
+
+.campo-kicker {
+    font-size: .875rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+}
+
+.campo-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.campo-facts--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.campo-facts--compact .campo-fact strong {
+    font-size: 1.125rem;
+    white-space: nowrap;
+}
+
+.campo-fact strong {
+    display: block;
+    font-family: 'Raleway', sans-serif;
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.campo-fact span {
+    display: block;
+    margin-top: 6px;
+    font-size: .875rem;
+    color: var(--ink-soft);
+}
+
+.campo-facts--inverse .campo-fact strong { color: #fff; }
+.campo-facts--inverse .campo-fact span { color: #fff; }
+
+@media (max-width: 1023px) {
+    .campo-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+
+/* Enlace de acción: subrayado, sin flecha decorativa */
+.campo-link {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--mint);
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 2px;
+}
+
+.campo-link:hover { color: var(--coral); }
+
+.campo-link--inverse { color: #fff; }
+.campo-link--inverse:hover { color: #ffd9cd; }
+
+/* Ficha de campaña: tarjeta girada que la sección recorta */
+.campo-card {
+    background: var(--paper);
+    transform: rotate(2deg);
+    padding: clamp(28px, 4vw, 48px);
+}
+
+@media (max-width: 767px) {
+    .campo-card { transform: rotate(1deg); }
+}
+
+/* Lista de preguntas sin líneas */
+.campo-faq summary,
+.campo-faq button { list-style: none; }
+.campo-faq button { border: 0; background: transparent; }
+
+/* Pestañas de temporada */
+.campo-tab {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.campo-tab[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+}

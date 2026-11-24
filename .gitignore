@@ -1,0 +1,22 @@
+# Sistema
+.DS_Store
+node_modules/
+
+# Base de datos local (se genera sola con db.php)
+data/
+database.sqlite
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Copias de seguridad
+backups/
+
+# Artefactos del skill de diseño
+.taste-skill/
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example

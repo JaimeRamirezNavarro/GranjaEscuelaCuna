@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración | Granja Escuela Cuna</title>
+    
+    <!-- Tailwind CSS (compilado) -->
+    <link rel="stylesheet" href="<?php echo asset('assets/tailwind.css'); ?>">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/ui-enhancements.css'); ?>">
+    <script src="<?php echo asset('assets/ui-enhancements.js'); ?>" defer></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: #f7f9fa;
+        }
+        h1, h2, h3, h4, h5, h6, .navbar-brand {
+            font-family: 'Raleway', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800" x-data="{ deleteModal: false, deleteId: null, deleteName: '', clearModal: false, passwordModal: false }">
+
+    <!-- Barra de navegación del Administrador -->
+    <nav class="bg-primary-600 border-b-4 border-secondary shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-2">
+                    <img src="img/logo_original.jpg" alt="Logo" class="h-12 w-12 rounded-full bg-white p-0.5">
+                    <span class="font-fredoka text-xl font-bold text-white tracking-wide">Admin Panel Cuna</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-primary-100 font-semibold text-sm hidden sm:inline-block">Sesión: <strong class="text-white"><?php echo htmlspecialchars($_SESSION['admin_username']); ?></strong></span>
+                    <a href="index.php" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/50 text-white text-xs font-bold hover:bg-white/10 transition">
+                        Ver Web <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    <button type="button" @click="passwordModal = true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/50 text-white text-xs font-bold hover:bg-white/10 transition">
+                        <i class="bi bi-key"></i> Contraseña
+                    </button>
+                    <a href="logout.php" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-500 text-white text-xs font-extrabold shadow hover:bg-red-600 transition">
+                        <i class="bi bi-power"></i> Salir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Notificaciones -->
+        <?php if (isset($_SESSION['msg'])): ?>
+            <div class="p-4 mb-6 bg-green-50 border-l-4 border-green-500 rounded-2xl text-green-700 text-sm font-bold flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-check-circle-fill text-lg"></i>
+                    <span><?php echo htmlspecialchars($_SESSION['msg']); unset($_SESSION['msg']); ?></span>
+                </div>
+            </div>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['error'])): ?>
+            <div class="p-4 mb-6 bg-red-50 border-l-4 border-red-500 rounded-2xl text-red-700 text-sm font-bold flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill text-lg"></i>
+                    <span><?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?></span>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Tarjetas Estadísticas SaaS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            
+            <!-- Total -->
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center justify-between relative overflow-hidden group hover:shadow-md transition">
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Total Inscritos</span>
+                    <span class="block text-3xl font-extrabold text-primary-600 mt-2"><?php echo $total_registros; ?></span>
+                </div>
+                <div class="text-4xl text-primary-200/50 group-hover:scale-110 transition"><i class="bi bi-people-fill"></i></div>
+            </div>
+
+            <!-- Verano -->
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center justify-between relative overflow-hidden group hover:shadow-md transition">
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Verano ☀️</span>
+                    <span class="block text-3xl font-extrabold text-amber-600 mt-2"><?php echo $total_verano; ?></span>
+                </div>
+                <div class="text-4xl text-amber-200/50 group-hover:scale-110 transition"><i class="bi bi-sun-fill"></i></div>
+            </div>
+
+            <!-- Navidad -->
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center justify-between relative overflow-hidden group hover:shadow-md transition">
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Navidad ❄️</span>
+                    <span class="block text-3xl font-extrabold text-sky-600 mt-2"><?php echo $total_navidad; ?></span>
+                </div>
+                <div class="text-4xl text-sky-200/50 group-hover:scale-110 transition"><i class="bi bi-snow2"></i></div>
+            </div>
+
+            <!-- Easter -->
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex items-center justify-between relative overflow-hidden group hover:shadow-md transition">
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Easter 🐣</span>
+                    <span class="block text-3xl font-extrabold text-green-600 mt-2"><?php echo $total_easter; ?></span>
+                </div>
+                <div class="text-4xl text-green-200/50 group-hover:scale-110 transition"><i class="bi bi-egg-fill"></i></div>
+            </div>
+
+        </div>
+
+        <?php if (!empty($por_mes)): ?>
+        <!-- Registros por mes -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-10">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Registros por mes</h3>
+            <div class="flex flex-wrap gap-3">
+                <?php foreach ($por_mes as $m): ?>
+                <div class="px-4 py-2 rounded-2xl bg-primary-50 text-primary-700 text-sm font-bold">
+                    <?php echo htmlspecialchars($m['mes']); ?> · <?php echo (int) $m['total']; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Bloque de la Tabla -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Inscripciones Recibidas</h2>
+                    <p class="text-gray-400 text-xs mt-1">Gestiona las solicitudes de los campamentos</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-3">
+                    <a href="exportar.php?q=<?php echo urlencode($search); ?>&camp=<?php echo urlencode($camp_filter); ?>&from=<?php echo urlencode($from); ?>&to=<?php echo urlencode($to); ?>&estado=<?php echo urlencode($estado_filter); ?>" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 text-white font-extrabold text-sm shadow-md hover:bg-primary-600 hover:scale-[1.01] active:scale-95 transition">
+                        <i class="bi bi-file-earmark-excel-fill text-lg"></i> Descargar Excel (.xlsx)
+                    </a>
+                    <button type="button" @click="clearModal = true" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-red-50 text-red-600 font-extrabold text-sm border border-red-200 hover:bg-red-100 hover:text-red-700 transition">
+                        <i class="bi bi-trash3-fill"></i> <?php echo $camp_filter ? "Vaciar " . htmlspecialchars($camp_filter) : "Vaciar Todo"; ?>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros de Búsqueda -->
+            <form method="GET" action="admin.php" class="space-y-4 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-6">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center ps-4 text-gray-400">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" name="q" value="<?php echo htmlspecialchars($search); ?>" class="w-full rounded-full border-2 border-gray-200 ps-10 pe-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none transition" placeholder="Buscar por Nombre, DNI, Teléfono, Email...">
+                        </div>
+                    </div>
+                    <div class="md:col-span-4">
+                        <select name="camp" class="w-full rounded-full border-2 border-gray-200 px-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none transition">
+                            <option value="">Todos los Campamentos</option>
+                            <option value="Verano" <?php echo $camp_filter === 'Verano' ? 'selected' : ''; ?>>☀️ Verano (Summer Camp)</option>
+                            <option value="Navidad" <?php echo $camp_filter === 'Navidad' ? 'selected' : ''; ?>>❄️ Navidad (Christmas Camp)</option>
+                            <option value="Easter" <?php echo $camp_filter === 'Easter' ? 'selected' : ''; ?>>🐣 Easter (Easter Camp)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="w-full py-2.5 rounded-full bg-gray-800 text-white font-bold text-sm hover:bg-gray-700 transition">
+                            Filtrar
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">Desde</label>
+                        <input type="date" name="from" value="<?php echo htmlspecialchars($from); ?>" class="w-full rounded-full border-2 border-gray-200 px-4 py-2 text-sm focus:border-primary-500 focus:outline-none transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">Hasta</label>
+                        <input type="date" name="to" value="<?php echo htmlspecialchars($to); ?>" class="w-full rounded-full border-2 border-gray-200 px-4 py-2 text-sm focus:border-primary-500 focus:outline-none transition">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">Estado</label>
+                        <select name="estado" class="w-full rounded-full border-2 border-gray-200 px-4 py-2 text-sm focus:border-primary-500 focus:outline-none transition">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente" <?php echo $estado_filter === 'pendiente' ? 'selected' : ''; ?>>Pendiente de pago</option>
+                            <option value="pagada" <?php echo $estado_filter === 'pagada' ? 'selected' : ''; ?>>Pagada</option>
+                            <option value="confirmada" <?php echo $estado_filter === 'confirmada' ? 'selected' : ''; ?>>Confirmada</option>
+                            <option value="anulada" <?php echo $estado_filter === 'anulada' ? 'selected' : ''; ?>>Anulada</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-5 text-right">
+                        <a href="admin.php" class="text-sm font-bold text-gray-400 hover:text-primary-600 transition">Limpiar filtros</a>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Tabla de datos responsiva -->
+            <div class="overflow-x-auto rounded-2xl border border-gray-100">
+                <table class="w-full border-collapse text-left text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-100">
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Campamento</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Participante (Niño/a)</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Tutor / Contacto</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Semanas / Opciones</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Alergias</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Fecha</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Estado</th>
+                            <th class="px-6 py-4 font-bold text-center text-gray-500 uppercase tracking-wider text-xs">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 font-medium">
+                        <?php if (count($inscripciones) > 0): ?>
+                            <?php foreach ($inscripciones as $row): 
+                                $opciones = json_decode($row['opciones'], true);
+                                $semanas_str = '';
+                                if ($opciones && isset($opciones['semanas'])) {
+                                    $semanas_str = implode(', ', $opciones['semanas']);
+                                }
+                                $matinal = ($opciones && isset($opciones['matinal']) && $opciones['matinal'] === 'Sí');
+                                $comedor = ($opciones && isset($opciones['comedor']) && $opciones['comedor'] === 'Sí');
+                                
+                                // Color del campamento badge
+                                $badge_class = 'bg-gray-100 text-gray-700';
+                                if (strtolower($row['campamento']) === 'verano') $badge_class = 'bg-amber-100 text-amber-700';
+                                if (strtolower($row['campamento']) === 'navidad') $badge_class = 'bg-sky-100 text-sky-700';
+                                if (strtolower($row['campamento']) === 'easter') $badge_class = 'bg-green-100 text-green-700';
+                            ?>
+                                <tr class="hover:bg-gray-50/50 transition">
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold <?php echo $badge_class; ?>">
+                                            <?php echo htmlspecialchars($row['campamento']); ?>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($row['nino_nombre'] . ' ' . $row['nino_apellidos']); ?></div>
+                                        <div class="text-xs text-gray-400">Nacimiento: <?php echo date('d/m/Y', strtotime($row['nino_nacimiento'])); ?></div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($row['tutor_nombre'] . ' ' . $row['tutor_apellidos']); ?></div>
+                                        <div class="text-xs text-gray-400 space-y-0.5 mt-1">
+                                            <div class="flex items-center gap-1"><i class="bi bi-card-text"></i> <?php echo htmlspecialchars($row['tutor_dni']); ?></div>
+                                            <div class="flex items-center gap-1"><i class="bi bi-telephone-fill"></i> <?php echo htmlspecialchars($row['tutor_telefono']); ?></div>
+                                            <div class="flex items-center gap-1"><i class="bi bi-envelope-fill"></i> <?php echo htmlspecialchars($row['tutor_email']); ?></div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 max-w-xs">
+                                        <div class="text-xs text-secondary-600 font-bold mb-1 truncate" title="<?php echo htmlspecialchars($semanas_str); ?>">
+                                            <?php echo htmlspecialchars($semanas_str); ?>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1">
+                                            <?php if ($matinal): ?><span class="inline-block px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 text-[10px] font-bold">Matinal</span><?php endif; ?>
+                                            <?php if ($comedor): ?><span class="inline-block px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">Comedor</span><?php endif; ?>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <?php if (strtolower($row['alergias']) !== 'ninguna' && trim($row['alergias']) !== ''): ?>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold border border-red-100">
+                                                <i class="bi bi-exclamation-triangle-fill"></i> <?php echo htmlspecialchars($row['alergias']); ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="text-gray-400 text-xs">Ninguna</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">
+                                        <?php echo date('d/m/Y H:i', strtotime($row['fecha_registro'])); ?>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <?php
+                                            $estado_actual = $row['estado'] ?? 'pendiente';
+                                            $estado_badge = [
+                                                'pendiente' => 'bg-amber-100 text-amber-700',
+                                                'pagada' => 'bg-sky-100 text-sky-700',
+                                                'confirmada' => 'bg-green-100 text-green-700',
+                                                'anulada' => 'bg-red-100 text-red-700',
+                                            ];
+                                            $badge = $estado_badge[$estado_actual] ?? 'bg-gray-100 text-gray-700';
+                                        ?>
+                                        <form method="post" action="admin.php<?php echo $page > 1 ? '?page=' . $page : ''; ?>" class="inline-flex items-center gap-2">
+                                            <?php echo csrf_field(); ?>
+                                            <input type="hidden" name="action" value="set_estado">
+                                            <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold <?php echo $badge; ?>"><?php echo htmlspecialchars($estado_actual); ?></span>
+                                            <select name="estado" onchange="this.form.submit()" class="rounded-full border-2 border-gray-200 px-2 py-1 text-xs focus:border-primary-500 focus:outline-none transition">
+                                                <option value="pendiente" <?php echo $estado_actual === 'pendiente' ? 'selected' : ''; ?>>Pendiente</option>
+                                                <option value="pagada" <?php echo $estado_actual === 'pagada' ? 'selected' : ''; ?>>Pagada</option>
+                                                <option value="confirmada" <?php echo $estado_actual === 'confirmada' ? 'selected' : ''; ?>>Confirmada</option>
+                                                <option value="anulada" <?php echo $estado_actual === 'anulada' ? 'selected' : ''; ?>>Anulada</option>
+                                            </select>
+                                        </form>
+                                        <div class="text-[11px] text-gray-400 mt-1"><?php echo cuna_importe_fmt((float) ($row['importe'] ?? cuna_importe())); ?></div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <button type="button"
+                                                data-name="<?php echo htmlspecialchars($row['nino_nombre'] . ' ' . $row['nino_apellidos'], ENT_QUOTES); ?>"
+                                                @click="deleteId = <?php echo (int) $row['id']; ?>; deleteName = $el.dataset.name; deleteModal = true"
+                                                class="inline-flex items-center justify-center p-2 rounded-full text-red-500 hover:bg-red-50 hover:text-red-700 transition">
+                                            <i class="bi bi-trash-fill text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="8" class="text-center py-16 text-gray-400 font-bold">
+                                    <i class="bi bi-inbox text-5xl block mb-3 text-gray-300"></i>
+                                    No hay inscripciones registradas.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+                <p class="text-xs text-gray-400">Mostrando <?php echo count($inscripciones); ?> de <?php echo $total_filtrado; ?> inscripciones</p>
+                <?php if ($total_pages > 1): ?>
+                <div class="flex items-center gap-1">
+                    <?php
+                    $base = array_filter([
+                        'q' => $search,
+                        'camp' => $camp_filter,
+                        'from' => $from,
+                        'to' => $to,
+                        'estado' => $estado_filter,
+                    ], fn($v) => $v !== '');
+                    $link = fn(int $p): string => 'admin.php?' . http_build_query($base + ['page' => $p]);
+                    ?>
+                    <a href="<?php echo htmlspecialchars($link(max(1, $page - 1))); ?>" class="px-3 py-2 rounded-full text-sm font-bold <?php echo $page <= 1 ? 'text-gray-300 pointer-events-none' : 'text-primary-600 hover:bg-primary-50'; ?>"><i class="bi bi-chevron-left"></i></a>
+                    <span class="px-3 py-2 text-sm font-bold text-gray-600">Página <?php echo $page; ?> de <?php echo $total_pages; ?></span>
+                    <a href="<?php echo htmlspecialchars($link(min($total_pages, $page + 1))); ?>" class="px-3 py-2 rounded-full text-sm font-bold <?php echo $page >= $total_pages ? 'text-gray-300 pointer-events-none' : 'text-primary-600 hover:bg-primary-50'; ?>"><i class="bi bi-chevron-right"></i></a>
+                </div>
+                <?php endif; ?>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal de confirmación para eliminar -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" x-show="deleteModal" x-transition style="display: none;">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-gray-100 shadow-2xl text-center" @click.away="deleteModal = false">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 text-red-500 text-3xl mb-4 shadow-inner">
+                <i class="bi bi-exclamation-circle-fill"></i>
+            </div>
+            <h4 class="font-fredoka text-2xl text-red-600 font-bold mb-3">¿Eliminar Inscripción?</h4>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">
+                ¿Estás seguro de que deseas eliminar permanentemente la inscripción de <strong x-text="deleteName" class="text-gray-800"></strong>? Esta acción no se puede deshacer.
+            </p>
+            <div class="flex justify-center gap-3">
+                <button type="button" @click="deleteModal = false" class="px-6 py-2.5 rounded-full bg-gray-100 text-gray-500 font-bold hover:bg-gray-200 transition">
+                    Cancelar
+                </button>
+                <form method="post" action="admin.php" class="inline">
+                    <?php echo csrf_field(); ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" :value="deleteId">
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition">
+                        Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para vaciar campamento/todo -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" x-show="clearModal" x-transition style="display: none;">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-gray-100 shadow-2xl text-center" @click.away="clearModal = false">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 text-red-500 text-3xl mb-4 shadow-inner">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h4 class="font-fredoka text-2xl text-red-600 font-bold mb-3">¿Vaciar inscripciones?</h4>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6 text-center">
+                ¿Estás seguro de que deseas eliminar permanentemente 
+                <strong><?php echo $camp_filter ? "todas las inscripciones de " . htmlspecialchars($camp_filter) : "absolutamente todas las inscripciones"; ?></strong>?
+                <br><br>
+                <span class="text-red-500 font-bold text-xs uppercase"><i class="bi bi-exclamation-octagon-fill"></i> Esta acción es irreversible y borrará todos los registros correspondientes.</span>
+            </p>
+            <div class="flex justify-center gap-3">
+                <button type="button" @click="clearModal = false" class="px-6 py-2.5 rounded-full bg-gray-100 text-gray-500 font-bold hover:bg-gray-200 transition">
+                    Cancelar
+                </button>
+                <form method="post" action="admin.php" class="inline">
+                    <?php echo csrf_field(); ?>
+                    <input type="hidden" name="action" value="clear_camp">
+                    <input type="hidden" name="camp" value="<?php echo htmlspecialchars($camp_filter); ?>">
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-red-600 text-white font-bold hover:bg-red-700 shadow-md transition">
+                        Sí, vaciar datos
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para cambiar contraseña -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" x-show="passwordModal" x-transition style="display: none;">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-gray-100 shadow-2xl" @click.away="passwordModal = false">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-100 text-primary-500 text-3xl mb-4 shadow-inner">
+                <i class="bi bi-key-fill"></i>
+            </div>
+            <h4 class="font-fredoka text-2xl text-primary-600 font-bold mb-3">Cambiar contraseña</h4>
+            <form method="post" action="admin.php" class="space-y-4">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="change_password">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Contraseña actual</label>
+                    <input type="password" name="current_password" required autocomplete="current-password" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Nueva contraseña (mín. 8 caracteres)</label>
+                    <input type="password" name="new_password" required minlength="8" autocomplete="new-password" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Confirmar nueva contraseña</label>
+                    <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 text-sm focus:border-primary-500 focus:outline-none transition">
+                </div>
+                <div class="flex justify-center gap-3 pt-2">
+                    <button type="button" @click="passwordModal = false" class="px-6 py-2.5 rounded-full bg-gray-100 text-gray-500 font-bold hover:bg-gray-200 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-primary-500 text-white font-bold hover:bg-primary-600 transition">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

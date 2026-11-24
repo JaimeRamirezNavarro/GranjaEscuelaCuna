@@ -1,0 +1,132 @@
+<?php
+// app/Models/Database.php - Conexión a SQLite, migraciones y semilla de administrador.
+
+$db_dir = dirname(__DIR__, 2) . '/data';
+if (!is_dir($db_dir)) {
+    @mkdir($db_dir, 0775, true);
+}
+$db_path = $db_dir . '/database.sqlite';
+
+function migrations_latest_version(): int
+{
+    $max = 0;
+    foreach (glob(dirname(__DIR__) . '/migrations/*.sql') ?: [] as $file) {
+        $max = max($max, (int) basename($file, '.sql'));
+    }
+    return $max;
+}
+
+function migrate(PDO $pdo): void
+{
+    $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (
+        version INTEGER PRIMARY KEY,
+        applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )");
+
+    $applied = [];
+    foreach ($pdo->query("SELECT version FROM schema_migrations") as $row) {
+        $applied[(int) $row['version']] = true;
+    }
+
+    $files = glob(dirname(__DIR__) . '/migrations/*.sql') ?: [];
+    sort($files);
+    foreach ($files as $file) {
+        $version = (int) basename($file, '.sql');
+        if (isset($applied[$version])) {
+            continue;
+        }
+        try {
+            $pdo->exec(file_get_contents($file));
+        } catch (PDOException $e) {
+            // Tolerar columnas ya existentes en instalaciones antiguas.
+            if (stripos($e->getMessage(), 'duplicate column name') === false) {
+                throw $e;
+            }
+        }
+        $stmt = $pdo->prepare("INSERT INTO schema_migrations (version) VALUES (?)");
+        $stmt->execute([$version]);
+    }
+
+    ensure_columns($pdo);
+}
+
+// Añade columnas faltantes en instalaciones previas al sistema de migraciones.
+function ensure_columns(PDO $pdo): void
+{
+    $cols = [];
+    foreach ($pdo->query("PRAGMA table_info(inscripciones)") as $row) {
+        $cols[$row['name']] = true;
+    }
+    if (!isset($cols['estado'])) {
+        $pdo->exec("ALTER TABLE inscripciones ADD COLUMN estado TEXT NOT NULL DEFAULT 'pendiente'");
+    }
+    if (!isset($cols['padre_id'])) {
+        $pdo->exec("ALTER TABLE inscripciones ADD COLUMN padre_id INTEGER");
+    }
+    if (!isset($cols['importe'])) {
+        $pdo->exec("ALTER TABLE inscripciones ADD COLUMN importe REAL NOT NULL DEFAULT 50");
+    }
+
+    $userCols = [];
+    foreach ($pdo->query("PRAGMA table_info(usuarios)") as $row) {
+        $userCols[$row['name']] = true;
+    }
+    if (!isset($userCols['totp_secret'])) {
+        $pdo->exec("ALTER TABLE usuarios ADD COLUMN totp_secret TEXT");
+    }
+}
+
+function seed_admin(PDO $pdo): void
+{
+    $stmt = $pdo->query("SELECT COUNT(*) FROM usuarios");
+    if ($stmt->fetchColumn() == 0) {
+        // La contraseña inicial se toma del entorno (GRANJA_ADMIN_PASSWORD).
+        // El valor de reserva es solo para desarrollo local.
+        $initial_password = getenv('GRANJA_ADMIN_PASSWORD') ?: 'admin1234';
+        $insert = $pdo->prepare("INSERT INTO usuarios (usuario, password) VALUES (:usuario, :password)");
+        $insert->execute([
+            ':usuario' => 'admin',
+            ':password' => password_hash($initial_password, PASSWORD_DEFAULT),
+        ]);
+    }
+}
+
+try {
+    $pdo = new PDO("sqlite:" . $db_path);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+    // Ajustes de concurrencia y rendimiento para SQLite.
+    $pdo->exec("PRAGMA foreign_keys = ON");
+    $pdo->exec("PRAGMA busy_timeout = 5000");
+    $pdo->exec("PRAGMA synchronous = NORMAL");
+    $pdo->exec("PRAGMA temp_store = MEMORY");
+    $pdo->exec("PRAGMA cache_size = -20000"); // ~20 MB
+    $pdo->query("PRAGMA journal_mode = WAL")->fetchColumn();
+
+    // Las migraciones solo se comprueban cuando cambia la versión (evita DDL por petición).
+    $latest = migrations_latest_version();
+    $marker = $db_dir . '/.schema-version';
+    $current = is_file($marker) ? (int) trim((string) file_get_contents($marker)) : -1;
+
+    if ($current < $latest) {
+        $lock = @fopen($db_dir . '/.migrate.lock', 'c');
+        if ($lock && flock($lock, LOCK_EX)) {
+            clearstatcache(true, $marker);
+            $current = is_file($marker) ? (int) trim((string) file_get_contents($marker)) : -1;
+            if ($current < $latest) {
+                migrate($pdo);
+                @file_put_contents($marker, (string) $latest);
+            }
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        } else {
+            migrate($pdo);
+        }
+    }
+
+    seed_admin($pdo);
+} catch (PDOException $e) {
+    error_log('db.php: ' . $e->getMessage());
+    die("Error de conexión a la base de datos.");
+}
