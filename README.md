@@ -28,7 +28,8 @@ Todo lo sensible vive en `.env` (ignorado por Git):
 | `APP_KEY` | Clave de 32 bytes para cifrar el secreto TOTP. Genera con `openssl rand -base64 32`. |
 | `APP_URL` | URL pública, para OAuth y enlaces de correo. |
 | `CUNA_IMPORTE`, `CUNA_IBAN`, `CUNA_TITULAR` | Datos de pago. |
-| `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_APP_ID/SECRET` | OAuth opcional. |
+| `GOOGLE_CLIENT_ID/SECRET` | Acceso de padres con Google (obligatorio para inscribir). |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | Remitente de los correos (`cuna@granjaescuela.com`). |
 | `GRANJA_DISABLE_MAIL` | `1` para no enviar correos en local. |
 | `TRUST_PROXY` | `1` solo detrás de un proxy de confianza; si no, se usa `REMOTE_ADDR`. |
 | `DB_PATH` | Ruta alternativa de SQLite (opcional). |
@@ -44,19 +45,17 @@ Todo lo sensible vive en `.env` (ignorado por Git):
 
 ### Cuentas de padres (inscripción)
 
-Para inscribir a un niño es **obligatorio iniciar sesión** como padre/tutor en `cuenta.php` (email/contraseña o Google/Facebook). La inscripción (`inscribir.php`) rechaza peticiones sin sesión.
+Para inscribir a un niño es **obligatorio iniciar sesión** como padre/tutor en `cuenta.php` con **Google**. No hay registro con email/contraseña. La inscripción (`inscribir.php`) rechaza peticiones sin sesión.
 
 Variables de entorno para el acceso social:
 
 ```sh
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-FACEBOOK_APP_ID=...          # opcional
-FACEBOOK_APP_SECRET=...      # opcional
 APP_URL=https://tudominio.com
 ```
 
-En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callback.php?provider=google` (y el equivalente de Facebook). Si no configuras un proveedor, su botón devuelve un aviso de "aún no configurado".
+En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callback.php?provider=google`. Si no configuras Google, el botón devuelve un aviso de "aún no configurado".
 
 ### Pago y estado de la inscripción
 

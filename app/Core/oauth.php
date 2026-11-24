@@ -1,5 +1,5 @@
 <?php
-// app/oauth.php - Utilidades OAuth 2.0 (Google / Facebook).
+// app/Core/oauth.php - Utilidades OAuth 2.0 (Google).
 
 function oauth_providers(): array
 {
@@ -12,15 +12,6 @@ function oauth_providers(): array
             'token_url'     => 'https://oauth2.googleapis.com/token',
             'userinfo_url'  => 'https://openidconnect.googleapis.com/v1/userinfo',
             'scope'         => 'openid email profile',
-        ],
-        'facebook' => [
-            'label'         => 'Facebook',
-            'client_id'     => getenv('FACEBOOK_APP_ID') ?: '',
-            'client_secret' => getenv('FACEBOOK_APP_SECRET') ?: '',
-            'auth_url'      => 'https://www.facebook.com/v19.0/dialog/oauth',
-            'token_url'     => 'https://graph.facebook.com/v19.0/oauth/access_token',
-            'userinfo_url'  => 'https://graph.facebook.com/me?fields=id,name,email',
-            'scope'         => 'email,public_profile',
         ],
     ];
 }
@@ -39,13 +30,7 @@ function oauth_is_configured(string $provider): bool
 
 function oauth_base_url(): string
 {
-    $env = getenv('APP_URL');
-    if ($env) {
-        return rtrim($env, '/');
-    }
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    return ($https ? 'https' : 'http') . '://' . $host;
+    return cuna_url();
 }
 
 function oauth_redirect_uri(string $provider): string

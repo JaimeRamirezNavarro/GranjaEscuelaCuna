@@ -204,58 +204,20 @@ class AuthController
 
     public function cuenta(): void
     {
-        global $pdo;
         $error = '';
         $redirect = parent_redirect_target('index.php');
-        $tab = (($_POST['action'] ?? $_GET['tab'] ?? '') === 'register') ? 'register' : 'login';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $action = $_POST['action'] ?? '';
-
-            if (!verify_csrf()) {
-                $error = 'La sesión ha caducado. Inténtalo de nuevo.';
-            } elseif ($action === 'login') {
-                $email = strtolower(trim($_POST['email'] ?? ''));
-                $pass  = $_POST['password'] ?? '';
-                $u = Padre::findByEmail($pdo, $email);
-                if ($u && !empty($u['password']) && password_verify($pass, $u['password'])) {
-                    parent_login($u);
-                    header('Location: ' . $redirect);
-                    exit;
-                }
-                $error = ($u && empty($u['password']))
-                    ? 'Esta cuenta usa Google/Facebook. Entra con ese botón.'
-                    : 'Email o contraseña incorrectos.';
-            } elseif ($action === 'register') {
-                $nombre    = trim($_POST['nombre'] ?? '');
-                $apellidos = trim($_POST['apellidos'] ?? '');
-                $email     = strtolower(trim($_POST['email'] ?? ''));
-                $pass      = $_POST['password'] ?? '';
-
-                if ($nombre === '' || $apellidos === '') {
-                    $error = 'Indica tu nombre y apellidos.';
-                } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $error = 'El email no es válido.';
-                } elseif (strlen($pass) < 8) {
-                    $error = 'La contraseña debe tener al menos 8 caracteres.';
-                } elseif (Padre::findByEmail($pdo, $email)) {
-                    $error = 'Ya existe una cuenta con ese email. Inicia sesión.';
-                } else {
-                    $id = Padre::create($pdo, $email, $nombre, $apellidos, password_hash($pass, PASSWORD_DEFAULT));
-                    parent_login(['id' => $id, 'email' => $email, 'nombre' => $nombre, 'apellidos' => $apellidos]);
-                    header('Location: ' . $redirect);
-                    exit;
-                }
-            }
+            $error = 'El acceso con email y contraseña está desactivado. Usa Google.';
         }
 
         $oauthError = $_GET['error'] ?? '';
         if ($oauthError !== '') {
             $mensajes = [
-                'oauth_config' => 'El acceso con ese proveedor todavía no está configurado.',
+                'oauth_config' => 'El acceso con Google todavía no está configurado.',
                 'oauth_state'  => 'La sesión de acceso caducó. Inténtalo de nuevo.',
-                'oauth_token'  => 'No se pudo completar el acceso con el proveedor.',
-                'oauth_email'  => 'El proveedor no nos facilitó tu email.',
+                'oauth_token'  => 'No se pudo completar el acceso con Google.',
+                'oauth_email'  => 'Google no nos facilitó tu email.',
             ];
             $error = $mensajes[$oauthError] ?? 'No se pudo completar el acceso.';
         }
@@ -279,8 +241,14 @@ class AuthController
     public function oauthStart(): void
     {
         $provider = $_GET['provider'] ?? 'google';
-        $cfg = oauth_config($provider);
         $redirect = parent_redirect_target('index.php');
+
+        if ($provider !== 'google') {
+            header('Location: cuenta.php?error=oauth_config&redirect=' . urlencode($redirect));
+            exit;
+        }
+
+        $cfg = oauth_config($provider);
 
         if (!$cfg || !oauth_is_configured($provider)) {
             header('Location: cuenta.php?error=oauth_config&redirect=' . urlencode($redirect));
@@ -314,6 +282,11 @@ class AuthController
         $provider = $_GET['provider'] ?? ($_SESSION['oauth_provider'] ?? '');
         $state    = $_GET['state'] ?? '';
         $code     = $_GET['code'] ?? '';
+
+        if ($provider !== 'google') {
+            header('Location: cuenta.php?error=oauth_config');
+            exit;
+        }
 
         if ($code === '' || $state === ''
             || !hash_equals($_SESSION['oauth_state'] ?? '', $state)

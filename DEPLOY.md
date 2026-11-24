@@ -116,7 +116,34 @@ server {
 }
 ```
 
-## 7. Backups
+## 7. Cloudflare Tunnel
+
+Si el servidor está detrás de un túnel de Cloudflare, el origen puede escuchar solo en localhost:
+
+```yaml
+# /etc/cloudflared/config.yml
+tunnel: cuna
+credentials-file: /etc/cloudflared/<uuid>.json
+ingress:
+  - hostname: tudominio.com
+    service: http://127.0.0.1:8080
+  - service: http_status:404
+```
+
+```sh
+sudo cloudflared service install
+sudo systemctl enable --now cloudflared
+```
+
+- El origen debe ser **Apache/Nginx + PHP-FPM** en `127.0.0.1:8080`; no expongas ese puerto y no uses `php -S` en producción.
+- En `.env`: `APP_URL=https://tudominio.com` y `TRUST_PROXY=1`.
+- Activa **Always Use HTTPS** y **HSTS** en Cloudflare; el origen HTTP del túnel no emite la cabecera HSTS.
+- Cloudflare termina TLS y envía `X-Forwarded-Proto: https`; por eso `.htaccess` no entra en bucle y las cookies salen `Secure`.
+- `client_ip()` usa `CF-Connecting-IP` cuando `TRUST_PROXY=1`; no lo actives si no hay proxy delante.
+- En Cloudflare, crea reglas de caché **Bypass** para `/admin.php`, `/admin_2fa.php`, `/login.php`, `/cuenta.php`, `/mis-inscripciones.php`, `/inscribir.php`, `/exportar.php` y `/logout*`. Las cabeceras `no-store` ya ayudan, pero el bypass es más seguro.
+- El correo saliente **no pasa por el túnel**. Necesitas SMTP o un MTA en el servidor con SPF/DKIM del dominio.
+
+## 8. Backups
 
 Cron diario (ejemplo a las 03:00):
 
@@ -129,20 +156,20 @@ Cron diario (ejemplo a las 03:00):
 - Prueba una restauración en staging antes de fiarte del backup.
 - Guarda `.env` y `APP_KEY` en un backup cifrado separado.
 
-## 8. Correo
+## 9. Correo
 
 - Configura SMTP del hosting o un proveedor (SPF, DKIM, DMARC).
 - Prueba una inscripción real y revisa la bandeja de entrada y spam.
 - Si no hay correo todavía: `GRANJA_DISABLE_MAIL=1` y gestiona el pago desde `mis-inscripciones.php`.
-- Revisa que `no-reply@granjaescuela.com` sea un remitente válido.
+- El remitente es `cuna@granjaescuela.com` (`MAIL_FROM`); configura SPF/DKIM para ese dominio y prueba que llega a bandeja de entrada.
 
-## 9. OAuth (opcional)
+## 10. OAuth (opcional)
 
 - Google Cloud Console: URI `https://tudominio.com/oauth_callback.php?provider=google`.
-- Facebook: URI equivalente.
-- Rellena `APP_URL`, `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_APP_ID/SECRET` en `.env`.
+- No hay Facebook: el acceso de padres es solo Google.
+- Rellena `APP_URL`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env`.
 
-## 10. Despliegue y rollback
+## 11. Despliegue y rollback
 
 ```sh
 cd /var/www/cuna
@@ -159,7 +186,7 @@ sudo systemctl reload php8.5-fpm
 - Rollback: `git checkout <tag>` + restaurar la DB del backup + recargar PHP-FPM.
 - Si usas OPcache con `validate_timestamps=0`, recarga PHP-FPM para limpiar la caché.
 
-## 11. QA antes de abrir
+## 12. QA antes de abrir
 
 - [ ] Home, campamentos, legal y móvil.
 - [ ] Alta de padre, login email y OAuth.
@@ -171,7 +198,7 @@ sudo systemctl reload php8.5-fpm
 - [ ] `.env`, `data/`, `app/`, `scripts/` no accesibles por HTTP.
 - [ ] Backup y restauración en staging.
 
-## 12. Monitorización
+## 13. Monitorización
 
 - Uptime del dominio y de `login.php`.
 - Alertas de errores PHP (`error_log`), disco y tamaño de la DB.
@@ -179,7 +206,7 @@ sudo systemctl reload php8.5-fpm
 - Renovación del certificado TLS.
 - Revisa `SECURITY.md` y mantén PHP parcheado.
 
-## 13. Notas de seguridad
+## 14. Notas de seguridad
 
 - `APP_KEY` cifra el secreto TOTP. No la cambies con 2FA ya configurado.
 - `TRUST_PROXY=1` solo si hay un proxy de confianza delante; si no, se usa `REMOTE_ADDR`.

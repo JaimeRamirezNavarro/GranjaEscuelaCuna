@@ -171,6 +171,9 @@ class RegistrationController
         $iban = cuna_iban();
         $titular = cuna_titular();
         $concepto = cuna_concepto($campamento, $ninoNombre);
+        $from = filter_var(getenv('MAIL_FROM') ?: 'cuna@granjaescuela.com', FILTER_VALIDATE_EMAIL)
+            ?: 'cuna@granjaescuela.com';
+        $fromName = str_replace(["\r", "\n"], '', getenv('MAIL_FROM_NAME') ?: 'Granja Escuela Cuna');
 
         $subject = 'Inscripción recibida · pago pendiente de ' . $importeFmt . ' - Granja Escuela Cuna';
         $datosPago = $iban !== ''
@@ -190,10 +193,11 @@ class RegistrationController
               . "Si ya has realizado el pago, puedes ignorar este mensaje.\n\n"
               . "Granja Escuela Cuna\n";
 
-        $headers = "From: Granja Escuela Cuna <no-reply@granjaescuela.com>\r\n"
+        $headers = "From: {$fromName} <{$from}>\r\n"
+                 . "Reply-To: {$from}\r\n"
                  . "Content-Type: text/plain; charset=UTF-8\r\n";
 
-        if (!@mail($to, $subject, $body, $headers)) {
+        if (!@mail($to, $subject, $body, $headers, '-f ' . $from)) {
             error_log('RegistrationController: mail() falló para ' . $to);
         }
     }
