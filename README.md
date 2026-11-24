@@ -5,23 +5,42 @@ Sitio web + sistema de inscripción para los campamentos infantiles (Verano, Nav
 ## Requisitos
 
 - PHP 8+ con extensiones `pdo_sqlite` y `mbstring` (opcional: `zip` para exportar a `.xlsx`).
-- Node.js + npm (solo para recompilar el CSS de Tailwind; el CSS compilado ya está incluido en `assets/`).
+- Node.js + npm (solo para recompilar Tailwind y las islas React; los assets compilados ya están incluidos en `assets/` y `assets/dist/`).
 
 ## Puesta en marcha
 
 ```sh
+cp .env.example .env
+# Edita .env: GRANJA_ADMIN_PASSWORD y APP_KEY son obligatorios en producción
+chmod 600 .env
 php -S localhost:8000      # desde la raíz del proyecto
 ```
 
 Abre `http://localhost:8000/index.php`. La base de datos `database.sqlite` se crea automáticamente en la primera petición.
 
+### Variables de entorno
+
+Todo lo sensible vive en `.env` (ignorado por Git):
+
+| Variable | Uso |
+|---|---|
+| `GRANJA_ADMIN_PASSWORD` | Contraseña inicial del admin. Si falta, se genera una aleatoria en `data/.admin-password` (0600). |
+| `APP_KEY` | Clave de 32 bytes para cifrar el secreto TOTP. Genera con `openssl rand -base64 32`. |
+| `APP_URL` | URL pública, para OAuth y enlaces de correo. |
+| `CUNA_IMPORTE`, `CUNA_IBAN`, `CUNA_TITULAR` | Datos de pago. |
+| `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_APP_ID/SECRET` | OAuth opcional. |
+| `GRANJA_DISABLE_MAIL` | `1` para no enviar correos en local. |
+| `TRUST_PROXY` | `1` solo detrás de un proxy de confianza; si no, se usa `REMOTE_ADDR`. |
+| `DB_PATH` | Ruta alternativa de SQLite (opcional). |
+
 ### Acceso al panel
 
 - URL: `http://localhost:8000/login.php`
 - Usuario: `admin`
-- Contraseña: la que definas en la variable de entorno `GRANJA_ADMIN_PASSWORD`; si no la defines, en local se usa `admin1234`.
-- **2FA obligatorio**: en el primer acceso se muestra un **QR** para escanearlo con **Google Authenticator** (o la clave manual) y se pide un código de 6 dígitos. En los accesos siguientes se pedirá ese código.
+- Contraseña: la de `GRANJA_ADMIN_PASSWORD` en `.env`. Si no la defines, se genera una aleatoria en `data/.admin-password`.
+- **2FA obligatorio**: en el primer acceso se muestra un **QR** (generado localmente) para escanearlo con **Google Authenticator** (o la clave manual) y se pide un código de 6 dígitos. En los accesos siguientes se pedirá ese código.
 - Si pierdes el dispositivo, desactiva el 2FA desde el servidor con `php scripts/reset-2fa.php admin` y vuelve a configurarlo.
+- Si cambias o pierdes `APP_KEY`, el secreto TOTP no se puede descifrar y el acceso falla cerrado: restablece el 2FA con el script anterior.
 
 ### Cuentas de padres (inscripción)
 
@@ -43,11 +62,11 @@ En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callbac
 
 Al inscribirse, el padre recibe un correo con el importe y el IBAN para la transferencia. Puede seguir el estado en `mis-inscripciones.php` (también desde "Mis inscripciones" en el menú): `pendiente` → `pagada` → `confirmada`, o `anulada`. El admin cambia el estado desde el panel (`admin.php`), que además permite filtrar por estado y exportar.
 
-Configura el pago:
+Configura el pago en `.env`:
 
 ```sh
 CUNA_IMPORTE=50
-CUNA_IBAN=ES00 0000 0000 0000 0000 0000
+CUNA_IBAN=            # IBAN real; si se deja vacío, el correo pide contactar con la granja
 CUNA_TITULAR=Granja Escuela Cuna
 ```
 

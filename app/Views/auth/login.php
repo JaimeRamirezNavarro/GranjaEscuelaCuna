@@ -66,6 +66,7 @@
 
         <!-- Formulario -->
         <form action="login.php" method="POST" class="space-y-5">
+            <?php echo csrf_field(); ?>
             <div>
                 <label for="usuario" class="block text-xs font-bold text-primary-500 uppercase tracking-wider mb-2">Usuario</label>
                 <div class="relative">

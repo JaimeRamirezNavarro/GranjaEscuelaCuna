@@ -81,7 +81,7 @@
     </div>
 
     <?php if ($setup): ?>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="<?php echo asset('assets/vendor/qrcode.min.js'); ?>"></script>
     <script>
         (function () {
             var el = document.getElementById('qrcode');

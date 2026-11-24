@@ -13,6 +13,10 @@ class AuthController
         $error = '';
         if (($_GET['error'] ?? '') === '2fa') {
             $error = 'Demasiados intentos de verificación. Vuelve a iniciar sesión.';
+        } elseif (($_GET['error'] ?? '') === '2fa_expired') {
+            $error = 'La verificación ha caducado. Vuelve a introducir tu contraseña.';
+        } elseif (($_GET['error'] ?? '') === '2fa_key') {
+            $error = 'No se pudo descifrar el 2FA. Revisa APP_KEY en .env o restablece el 2FA.';
         }
         $ip = client_ip();
         $MAX_ATTEMPTS = 5;
@@ -26,7 +30,9 @@ class AuthController
             $usuario = filter_input(INPUT_POST, 'usuario', FILTER_UNSAFE_RAW);
             $password = filter_input(INPUT_POST, 'password', FILTER_UNSAFE_RAW);
 
-            if ($locked) {
+            if (!verify_csrf()) {
+                $error = 'La sesión ha caducado. Recarga la página e inténtalo de nuevo.';
+            } elseif ($locked) {
                 $error = 'Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.';
             } elseif ($usuario && $password) {
                 $user = Usuario::findByUsername($pdo, $usuario);
@@ -36,6 +42,7 @@ class AuthController
                     session_regenerate_id(true);
                     $_SESSION['admin_pending_id'] = (int) $user['id'];
                     $_SESSION['admin_pending_user'] = $user['usuario'];
+                    $_SESSION['admin_pending_at'] = time();
                     $_SESSION['admin_2fa_attempts'] = 0;
                     if (empty($user['totp_secret'])) {
                         $_SESSION['admin_totp_setup_secret'] = Totp::generateSecret();
@@ -52,6 +59,8 @@ class AuthController
             }
         }
 
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         require __DIR__ . '/../Views/auth/login.php';
     }
 
@@ -63,11 +72,44 @@ class AuthController
             exit;
         }
 
+        $pendingAt = (int) ($_SESSION['admin_pending_at'] ?? 0);
+        if ($pendingAt === 0 || (time() - $pendingAt) > 600) {
+            $this->clearPending();
+            header('Location: login.php?error=2fa_expired');
+            exit;
+        }
+
         global $pdo;
         $user = Usuario::findById($pdo, (int) $pendingId);
         if (!$user) {
             $this->clearPending();
             header('Location: login.php');
+            exit;
+        }
+
+        // Si el secreto está cifrado y no se pudo descifrar, no se permite
+        // continuar (fail closed): hay que revisar APP_KEY o resetear el 2FA.
+        if (!empty($user['totp_secret']) && str_starts_with($user['totp_secret'], 'enc:v1:')) {
+            $this->clearPending();
+            header('Location: login.php?error=2fa_key');
+            exit;
+        }
+
+        $ip = client_ip();
+        $MAX_2FA_ATTEMPTS = 5;
+        $WINDOW_SECONDS = 900;
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM twofa_attempts
+             WHERE usuario_id = :uid AND ip = :ip AND attempted_at > datetime('now', :window)"
+        );
+        $stmt->execute([
+            ':uid' => (int) $user['id'],
+            ':ip' => $ip,
+            ':window' => "-$WINDOW_SECONDS seconds",
+        ]);
+        if ((int) $stmt->fetchColumn() >= $MAX_2FA_ATTEMPTS) {
+            $this->clearPending();
+            header('Location: login.php?error=2fa');
             exit;
         }
 
@@ -81,9 +123,15 @@ class AuthController
         }
 
         $error = '';
+        $cryptoReady = Crypto::isReady();
+        if ($setup && !$cryptoReady) {
+            $error = 'Define APP_KEY (32 bytes) en .env antes de activar el 2FA.';
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!verify_csrf()) {
                 $error = 'La sesión ha caducado. Inténtalo de nuevo.';
+            } elseif ($setup && !$cryptoReady) {
+                // No se permite guardar el secreto TOTP sin cifrar.
             } else {
                 $_SESSION['admin_2fa_attempts'] = (int) ($_SESSION['admin_2fa_attempts'] ?? 0) + 1;
                 if ($_SESSION['admin_2fa_attempts'] > 5) {
@@ -97,6 +145,8 @@ class AuthController
                     if ($setup) {
                         Usuario::setTotpSecret($pdo, (int) $user['id'], $secret);
                     }
+                    $pdo->prepare("DELETE FROM twofa_attempts WHERE usuario_id = :uid AND ip = :ip")
+                        ->execute([':uid' => (int) $user['id'], ':ip' => $ip]);
                     session_regenerate_id(true);
                     $_SESSION['admin_logged'] = true;
                     $_SESSION['admin_username'] = $user['usuario'];
@@ -104,11 +154,17 @@ class AuthController
                     header('Location: admin.php');
                     exit;
                 }
+
+                $pdo->prepare("INSERT INTO twofa_attempts (usuario_id, ip) VALUES (:uid, :ip)")
+                    ->execute([':uid' => (int) $user['id'], ':ip' => $ip]);
+                $pdo->exec("DELETE FROM twofa_attempts WHERE attempted_at < datetime('now', '-1 day')");
                 $error = 'Código incorrecto. Inténtalo de nuevo.';
             }
         }
 
         $qrUri = $setup ? Totp::provisioningUri($secret, $user['usuario'], 'Granja Escuela Cuna') : '';
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         require __DIR__ . '/../Views/auth/admin_2fa.php';
     }
 
@@ -117,6 +173,7 @@ class AuthController
         unset(
             $_SESSION['admin_pending_id'],
             $_SESSION['admin_pending_user'],
+            $_SESSION['admin_pending_at'],
             $_SESSION['admin_totp_setup_secret'],
             $_SESSION['admin_2fa_attempts']
         );

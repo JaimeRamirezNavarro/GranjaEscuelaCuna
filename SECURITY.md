@@ -26,7 +26,7 @@ Comprueba la versión con:
 php -v
 ```
 
-El entorno de desarrollo de este proyecto usa **PHP 8.5.4**, por lo que **está afectado** hasta actualizar a 8.5.12 o superior.
+El entorno de desarrollo de este proyecto usa **PHP 8.5.12**, por lo que **está parcheado**. Mantén el servidor en la versión segura de su rama.
 
 ### Qué hacer (por orden)
 
@@ -49,8 +49,24 @@ No hay una vulnerabilidad propia del proyecto relacionada con esto: el fallo est
 ## Buenas prácticas ya aplicadas
 
 - Contraseñas con `password_hash`/`password_verify`.
-- CSRF en acciones del panel y en el acceso.
-- 2FA TOTP para el administrador.
+- CSRF en acciones del panel y en el acceso (incluido el formulario de login).
+- 2FA TOTP para el administrador, con QR generado localmente (sin CDN) y secreto cifrado con AES-256-GCM usando `APP_KEY`.
+- Límite de intentos 2FA por usuario e IP (`twofa_attempts`, 5 / 15 min) y caducidad del paso pendiente a los 10 minutos.
+- Secretos y credenciales en `.env`, ignorado por Git; `.env.example` solo contiene placeholders.
+- Si falta `GRANJA_ADMIN_PASSWORD`, se genera una contraseña aleatoria en `data/.admin-password` (0600) en lugar de usar una por defecto.
+- `TRUST_PROXY=0` por defecto: no se confía en `X-Forwarded-For` salvo que se configure un proxy de confianza.
 - Consultas con sentencias preparadas (PDO).
 - Errores internos registrados con `error_log`, nunca mostrados al usuario.
-- Carpetas internas (`app/`, `data/`, `scripts/`, `src/`) bloqueadas por `.htaccess`.
+- Carpetas internas (`app/`, `data/`, `scripts/`, `src/`, `resources/`) y archivos `.env`, `AGENTS.md`, `README.md`, `package.json`, etc. bloqueados por `.htaccess`.
+
+## Despliegue seguro
+
+```sh
+cp .env.example .env
+# Rellena GRANJA_ADMIN_PASSWORD y APP_KEY (openssl rand -base64 32)
+chmod 600 .env
+```
+
+- Si usas **Nginx**, añade `location ~ /\.(?!well-known) { deny all; }` para bloquear `.env` y dotfiles, porque `.htaccess` solo lo lee Apache.
+- No cambies `APP_KEY` con secretos TOTP ya guardados: el 2FA fallará cerrado. Para recuperar el acceso, `php scripts/reset-2fa.php admin` y vuelve a escanear el QR.
+- Mantén el panel solo por HTTPS.

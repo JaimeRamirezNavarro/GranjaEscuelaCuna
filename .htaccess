@@ -12,11 +12,17 @@ Options -Indexes
     Deny from all
 </FilesMatch>
 
+# Proteger .env y archivos de configuración/documentación
+<FilesMatch "^(\.env.*|AGENTS\.md|README\.md|SECURITY\.md|composer\.json|composer\.lock|package\.json|package-lock\.json|tailwind\.config\.js|vite\.config\.mjs)$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
     # Bloquear acceso HTTP directo a código y datos internos
-    RewriteRule ^(app|src|scripts|data|backups)/ - [F,L]
+    RewriteRule ^(app|src|scripts|data|backups|resources|\.github)/ - [F,L]
 
     # Forzar HTTPS (comentar si el hosting no dispone de certificado SSL)
     RewriteCond %{HTTPS} off

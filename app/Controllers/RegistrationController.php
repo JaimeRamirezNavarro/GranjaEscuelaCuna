@@ -151,14 +151,19 @@ class RegistrationController
         $concepto = cuna_concepto($campamento, $ninoNombre);
 
         $subject = 'Inscripción recibida · pago pendiente de ' . $importeFmt . ' - Granja Escuela Cuna';
+        $datosPago = $iban !== ''
+            ? "  Importe: {$importeFmt}\n"
+              . "  IBAN: {$iban}\n"
+              . "  Titular: {$titular}\n"
+              . "  Concepto: {$concepto}\n"
+            : "  Importe: {$importeFmt}\n"
+              . "  Concepto: {$concepto}\n"
+              . "  (Te enviaremos el IBAN en breve; responde a este correo si lo necesitas ya).\n";
         $body = "Hola {$tutorNombre},\n\n"
               . "Hemos recibido la solicitud de inscripción de {$ninoNombre} para el campamento de {$campamento}.\n\n"
               . "Para confirmar la plaza, realiza una transferencia de {$importeFmt} con estos datos:\n\n"
-              . "  Importe: {$importeFmt}\n"
-              . "  IBAN: {$iban}\n"
-              . "  Titular: {$titular}\n"
-              . "  Concepto: {$concepto}\n\n"
-              . "Cuando recibamos el pago, actualizaremos el estado de tu inscripción. Puedes consultarlo en tu cuenta:\n"
+              . $datosPago
+              . "\nCuando recibamos el pago, actualizaremos el estado de tu inscripción. Puedes consultarlo en tu cuenta:\n"
               . cuna_url() . "/mis-inscripciones.php\n\n"
               . "Si ya has realizado el pago, puedes ignorar este mensaje.\n\n"
               . "Granja Escuela Cuna\n";

@@ -1,6 +1,9 @@
 <?php
 // app/config/config.php - Configuración de la inscripción y el pago.
 
+require_once __DIR__ . '/../Core/env.php';
+cuna_load_env();
+
 if (!ini_get('date.timezone')) {
     date_default_timezone_set('Europe/Madrid');
 }
@@ -12,7 +15,7 @@ function cuna_importe(): float
 
 function cuna_iban(): string
 {
-    return getenv('CUNA_IBAN') ?: 'ES00 0000 0000 0000 0000 0000';
+    return getenv('CUNA_IBAN') ?: '';
 }
 
 function cuna_titular(): string

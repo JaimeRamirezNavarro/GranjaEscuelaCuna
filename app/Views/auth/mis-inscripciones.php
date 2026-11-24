@@ -134,8 +134,12 @@ require __DIR__ . '/../layouts/head.php';
                             <h3 class="font-extrabold text-primary-800 mb-3 flex items-center gap-2"><i class="bi bi-bank2"></i> Datos para el pago</h3>
                             <ul class="text-sm text-gray-600 space-y-1.5">
                                 <li>Importe: <strong class="text-gray-800"><?php echo cuna_importe_fmt($importe); ?></strong></li>
+                                <?php if (cuna_iban() !== ''): ?>
                                 <li>IBAN: <strong class="font-mono text-gray-800"><?php echo htmlspecialchars(cuna_iban()); ?></strong></li>
                                 <li>Titular: <strong class="text-gray-800"><?php echo htmlspecialchars(cuna_titular()); ?></strong></li>
+                                <?php else: ?>
+                                <li class="text-primary-700">Te enviaremos el IBAN por correo al confirmar la plaza.</li>
+                                <?php endif; ?>
                                 <li>Concepto: <strong class="text-gray-800"><?php echo htmlspecialchars($concepto); ?></strong></li>
                             </ul>
                             <p class="text-xs text-primary-700/80 mt-3">Cuando recibamos el pago, actualizaremos el estado. Si ya lo has hecho, no tienes que hacer nada más.</p>

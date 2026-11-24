@@ -5,11 +5,12 @@ Website + registration system for **Granja Escuela Cuna** (Spanish children's ca
 ## Run locally
 
 ```sh
+cp .env.example .env      # rellena GRANJA_ADMIN_PASSWORD y APP_KEY
 php -S localhost:8000      # from repo root; requires pdo_sqlite (+ mbstring)
 ```
 
 - `data/database.sqlite` is gitignored and auto-created (migrations run on first request).
-- Admin panel at `login.php` (user `admin`; password from env `GRANJA_ADMIN_PASSWORD`, fallback `admin1234` in local dev).
+- Admin panel at `login.php` (user `admin`; password from `GRANJA_ADMIN_PASSWORD` in `.env`; if missing, a random one is written to `data/.admin-password`).
 - No test framework. Lint with `php -l <file>`; smoke test with `./scripts/smoke.sh`. CI (`php -l`) in `.github/workflows/ci.yml`.
 
 ## Layout (MVC)
@@ -103,10 +104,14 @@ Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, or ex
 
 ## Security
 
+- **Secretos en `.env`**: `app/Core/env.php` carga `.env` (ignorado por Git) sin pisar variables reales. `.env.example` documenta todas las claves. Nunca escribas contraseñas, tokens, IBAN reales ni claves OAuth en el código.
+- `GRANJA_ADMIN_PASSWORD` es obligatoria en producción. Si falta, `seed_admin()` genera una aleatoria en `data/.admin-password` (0600, fuera de Git y HTTP).
+- `APP_KEY` (32 bytes) cifra el secreto TOTP con AES-256-GCM (`app/Core/Crypto.php`). Si falta o cambia, el 2FA falla cerrado; recuperación: `php scripts/reset-2fa.php admin`.
 - Admin auth via `$_SESSION['admin_logged']`; start sessions only through `app/Core/session.php`; `login.php` calls `session_regenerate_id(true)` and rate-limits failed logins (5 attempts / 15 min per IP, `login_attempts` table).
-- Admin login is **two-step**: password → TOTP (`app/Core/Totp.php`, `admin_2fa.php`). First login shows a QR/manual secret to enroll Google Authenticator; the secret is stored in `usuarios.totp_secret`. Recovery: `php scripts/reset-2fa.php admin`.
+- Admin login is **two-step**: password → TOTP (`app/Core/Totp.php`, `admin_2fa.php`). First login shows a QR (local `assets/vendor/qrcode.min.js`) and the manual secret; the secret is stored encrypted in `usuarios.totp_secret`. The pending step expires after 10 minutes and 2FA failures are rate-limited per user/IP in `twofa_attempts` (5 / 15 min).
 - Destructive admin actions (`delete`, `clear_camp`) and mutating ones (`set_estado`, `change_password`) are POST-only and validated with `verify_csrf()`; keep the hidden `csrf_token` field in their forms.
 - Never echo `PDOException` messages to clients — `error_log()` them.
+- `TRUST_PROXY=1` solo si hay un proxy de confianza delante; si no, `client_ip()` usa `REMOTE_ADDR` y no acepta `X-Forwarded-For`.
 - PHP runtime security: see `SECURITY.md` (PHP2Shell CVE-2026-109618/109619). Keep PHP patched (8.5.12+/8.4.27+/8.3.36+/8.2.35+); `.user.ini` holds FPM/CGI mitigations.
 
 ## Performance (~100 users)

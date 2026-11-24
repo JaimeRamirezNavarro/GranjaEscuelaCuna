@@ -1,11 +1,18 @@
 <?php
 // app/Models/Database.php - Conexión a SQLite, migraciones y semilla de administrador.
 
+require_once __DIR__ . '/../Core/env.php';
+cuna_load_env();
+
 $db_dir = dirname(__DIR__, 2) . '/data';
 if (!is_dir($db_dir)) {
     @mkdir($db_dir, 0775, true);
 }
-$db_path = $db_dir . '/database.sqlite';
+$db_path = getenv('DB_PATH') ?: $db_dir . '/database.sqlite';
+$db_path_dir = dirname($db_path);
+if (!is_dir($db_path_dir)) {
+    @mkdir($db_path_dir, 0775, true);
+}
 
 function migrations_latest_version(): int
 {
@@ -80,9 +87,22 @@ function seed_admin(PDO $pdo): void
 {
     $stmt = $pdo->query("SELECT COUNT(*) FROM usuarios");
     if ($stmt->fetchColumn() == 0) {
-        // La contraseña inicial se toma del entorno (GRANJA_ADMIN_PASSWORD).
-        // El valor de reserva es solo para desarrollo local.
-        $initial_password = getenv('GRANJA_ADMIN_PASSWORD') ?: 'admin1234';
+        // La contraseña inicial se toma de .env. Si no existe, se genera una
+        // aleatoria y se guarda en data/.admin-password (fuera de Git y de HTTP).
+        $initial_password = getenv('GRANJA_ADMIN_PASSWORD') ?: '';
+        $password_file = dirname(__DIR__, 2) . '/data/.admin-password';
+
+        if ($initial_password === '' && is_file($password_file)) {
+            $initial_password = trim((string) file_get_contents($password_file));
+        }
+
+        if ($initial_password === '') {
+            $initial_password = bin2hex(random_bytes(12));
+            @file_put_contents($password_file, $initial_password, LOCK_EX);
+            @chmod($password_file, 0600);
+            error_log('GRANJA_ADMIN_PASSWORD no definida: contraseña inicial generada en data/.admin-password');
+        }
+
         $insert = $pdo->prepare("INSERT INTO usuarios (usuario, password) VALUES (:usuario, :password)");
         $insert->execute([
             ':usuario' => 'admin',
@@ -106,11 +126,11 @@ try {
 
     // Las migraciones solo se comprueban cuando cambia la versión (evita DDL por petición).
     $latest = migrations_latest_version();
-    $marker = $db_dir . '/.schema-version';
+    $marker = $db_path_dir . '/.schema-version';
     $current = is_file($marker) ? (int) trim((string) file_get_contents($marker)) : -1;
 
     if ($current < $latest) {
-        $lock = @fopen($db_dir . '/.migrate.lock', 'c');
+        $lock = @fopen($db_path_dir . '/.migrate.lock', 'c');
         if ($lock && flock($lock, LOCK_EX)) {
             clearstatcache(true, $marker);
             $current = is_file($marker) ? (int) trim((string) file_get_contents($marker)) : -1;
