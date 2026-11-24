@@ -6,6 +6,10 @@ require_once __DIR__ . '/../../config/config.php';
 $PAGE_TITLE       = $PAGE_TITLE ?? 'Granja Escuela Cuna';
 $PAGE_DESCRIPTION = $PAGE_DESCRIPTION ?? 'Campamentos de Verano, Navidad y Easter para niños en la Granja Escuela Cuna.';
 $PAGE_IMAGE       = $PAGE_IMAGE ?? 'img/portada.jpg';
+$PAGE_CANONICAL   = $PAGE_CANONICAL ?? cuna_url() . explode('?', $_SERVER['REQUEST_URI'] ?? '/')[0];
+$PAGE_IMAGE_ABS   = preg_match('#^https?://#i', $PAGE_IMAGE)
+    ? $PAGE_IMAGE
+    : cuna_url() . '/' . ltrim($PAGE_IMAGE, '/');
 $USE_AOS          = $USE_AOS ?? false;
 $BODY_BG          = $BODY_BG ?? '#fbfcfa';
 $EXTRA_HEAD       = $EXTRA_HEAD ?? '';
@@ -22,31 +26,30 @@ $temaClass        = in_array($TEMA, ['invierno', 'easter', 'verano', 'neutral'],
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($PAGE_TITLE); ?></title>
     <meta name="description" content="<?php echo htmlspecialchars($PAGE_DESCRIPTION); ?>">
+    <link rel="canonical" href="<?php echo htmlspecialchars($PAGE_CANONICAL); ?>">
+    <link rel="icon" href="<?php echo asset('img/logo-cuna.png'); ?>">
 
     <!-- Open Graph -->
     <meta property="og:title" content="<?php echo htmlspecialchars($PAGE_TITLE); ?>">
     <meta property="og:description" content="<?php echo htmlspecialchars($PAGE_DESCRIPTION); ?>">
-    <meta property="og:image" content="<?php echo htmlspecialchars($PAGE_IMAGE); ?>">
+    <meta property="og:image" content="<?php echo htmlspecialchars($PAGE_IMAGE_ABS); ?>">
+    <meta property="og:url" content="<?php echo htmlspecialchars($PAGE_CANONICAL); ?>">
     <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Tailwind CSS (compilado) -->
     <link rel="stylesheet" href="<?php echo asset('assets/tailwind.css'); ?>">
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="<?php echo asset('assets/fonts/fonts.css'); ?>" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/vendor/bootstrap-icons/bootstrap-icons.css'); ?>">
     <link rel="stylesheet" href="<?php echo asset('assets/ui-enhancements.css'); ?>">
     <script src="<?php echo asset('assets/ui-enhancements.js'); ?>" defer></script>
 
-    <?php if ($USE_AOS): ?>
-    <!-- AOS (Animate on Scroll) -->
-    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-    <?php endif; ?>
-
     <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="<?php echo asset('assets/vendor/alpine.min.js'); ?>"></script>
 
     <style>
         body {

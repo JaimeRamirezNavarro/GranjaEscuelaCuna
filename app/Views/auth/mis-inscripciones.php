@@ -61,7 +61,7 @@ require __DIR__ . '/../layouts/head.php';
                     $pasoPago  = in_array($estado, ['pagada', 'confirmada'], true);
                     $pasoConf  = $estado === 'confirmada';
                 ?>
-                <article class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden" data-aos="fade-up">
+                <article class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
                     <div class="p-6 sm:p-8">
                         <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
                             <div>

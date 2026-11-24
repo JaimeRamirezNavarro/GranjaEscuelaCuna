@@ -25,7 +25,7 @@ Public entrypoints stay at the repo root (stable URLs); they are thin wrappers t
 - **`app/Core/`** — `session.php`, `security.php` (CSRF + `client_ip()`), `parent_auth.php`, `oauth.php`.
 - **`app/config/config.php`** — importe/IBAN/estados + `asset()` cache-busting helper.
 - **`app/migrations/`** — numbered `.sql` files applied by `app/Models/Database.php` (tracked in `schema_migrations`).
-- **`assets/`** — `tailwind.css` (generated; do not edit), `ui-enhancements.*`, `forms.js`, `gallery-preview.js`, `video/`. **`src/tailwind.css`** — source.
+- **`assets/`** — `tailwind.css` (generated; do not edit), `ui-enhancements.*`, `forms.js`, `fonts/`, `vendor/` (Alpine, Bootstrap Icons, QR local), `dist/` (bundle React), `video/`. **`src/tailwind.css`** — source.
 
 ## Layout conventions (do not re-duplicate)
 
@@ -35,7 +35,6 @@ Public pages set variables then include partials:
 <?php
 $PAGE_TITLE = '...';
 $ACTIVE = 'inicio';          // 'inicio' | 'navidad' | 'easter' | 'verano' | 'legal'
-$USE_AOS = true;
 $BODY_BG = '#fbfcfa';
 $BODY_XDATA = "mobileMenu: false, ...";
 $EXTRA_HEAD = "...";         // extra CSS appended to the <style> block
@@ -49,7 +48,8 @@ require __DIR__ . '/app/Views/layouts/head.php';
 
 ## Tailwind (compiled, not CDN)
 
-- Config in `tailwind.config.js`; `content` globs scan `*.php`, `app/**/*.php`, `assets/*.js`.
+- Config in `tailwind.config.js`; `content` globs scan `*.php`, `app/**/*.php`, `assets/*.js`, `resources/js/**/*.jsx`.
+- Fuentes, Bootstrap Icons y Alpine están **autoalojados** en `assets/fonts/` y `assets/vendor/`; no se usan CDNs. Mantén esa regla para que la CSP siga cerrada.
 - Brand palette: `primary` (verde agua/menta) + `secondary` (coral). `winter` (blue) is used by `navidad.php` (its content classes are `winter-*`, not `primary-*`).
 - Fonts: headings = Raleway, body = Ubuntu (kept under the `fredoka`/`inter` keys for compatibility).
 - After adding/removing Tailwind classes, rebuild: `npm run build:css` (or `npm run watch:css`). Commit the regenerated `assets/tailwind.css`.
@@ -75,7 +75,7 @@ require __DIR__ . '/app/Views/layouts/head.php';
 
 `navidad.php` / `easter.php` / `verano.php` submit via `fetch()` to `inscribir.php` (JSON). Handler is `assets/forms.js`; each form opts in via `data-registration`, `data-week-selector`, `data-min-weeks`, `data-error-weeks`, `data-error-server`.
 
-`inscribir.php` does, in order: parent-session check, honeypot (`website` field), per-IP throttle (10/h), server-side validation (returns `fields` list), duplicate detection (same camp + DNI + child name), insert with `estado='pendiente'`, then payment email via `mail()` (set `GRANJA_DISABLE_MAIL=1` to disable).
+`inscribir.php` does, in order: parent-session check, CSRF + Origin, honeypot (`website` field), per-IP throttle (10/h), server-side validation (returns `fields` list), duplicate detection (same camp + DNI + child name), insert with `estado='pendiente'`, then payment email via `mail()` (set `GRANJA_DISABLE_MAIL=1` to disable).
 
 Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, or exactly `eMes` are saved as weeks/days; `matinal`/`comedor` must equal `Si`. Keep `data-week-selector` in sync.
 
@@ -112,6 +112,9 @@ Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, or ex
 - Destructive admin actions (`delete`, `clear_camp`) and mutating ones (`set_estado`, `change_password`) are POST-only and validated with `verify_csrf()`; keep the hidden `csrf_token` field in their forms.
 - Never echo `PDOException` messages to clients — `error_log()` them.
 - `TRUST_PROXY=1` solo si hay un proxy de confianza delante; si no, `client_ip()` usa `REMOTE_ADDR` y no acepta `X-Forwarded-For`.
+- La sesión del admin caduca por inactividad a los 30 min (`admin_require_login()`).
+- `robots.txt` y `sitemap.xml` son dinámicos (`robots.php`, `sitemap.php`) y usan `APP_URL`.
+- Despliegue: `php scripts/migrate.php`, `php scripts/smoke.sh`, `scripts/backup.sh`; checklist completa en `DEPLOY.md`.
 - PHP runtime security: see `SECURITY.md` (PHP2Shell CVE-2026-109618/109619). Keep PHP patched (8.5.12+/8.4.27+/8.3.36+/8.2.35+); `.user.ini` holds FPM/CGI mitigations.
 
 ## Performance (~100 users)

@@ -45,22 +45,6 @@ $USE_AOS = $USE_AOS ?? false;
         </div>
     </footer>
 
-<?php if ($USE_AOS): ?>
-    <!-- AOS JS & Init -->
-    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <script>
-        if (window.AOS) {
-            AOS.init({ once: true, duration: 800 });
-        } else {
-            // Si el CDN falla, el contenido no puede quedarse oculto.
-            document.querySelectorAll('[data-aos]').forEach(function (el) {
-                el.style.opacity = '1';
-                el.style.transform = 'none';
-            });
-        }
-    </script>
-<?php endif; ?>
-
     <script src="<?php echo asset('assets/forms.js'); ?>" defer></script>
 
 <?php if (!empty($USE_REACT)): ?>

@@ -4,10 +4,7 @@ class AdminController
 {
     public function panel(): void
     {
-        if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true) {
-            header('Location: login.php');
-            exit;
-        }
+        admin_require_login();
 
         global $pdo;
 

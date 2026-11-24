@@ -21,6 +21,28 @@ class RegistrationController
             return;
         }
 
+        if (!verify_csrf($_POST['csrf_token'] ?? '')) {
+            http_response_code(419);
+            echo json_encode([
+                'success' => false,
+                'message' => 'La sesión ha caducado. Recarga la página e inténtalo de nuevo.',
+            ]);
+            return;
+        }
+
+        // Defensa en profundidad: el origen debe ser este mismo dominio.
+        $source = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
+        if ($source !== '') {
+            $expectedHost = parse_url(cuna_url(), PHP_URL_HOST);
+            $sourceHost = parse_url($source, PHP_URL_HOST);
+            $normalize = static fn($host) => preg_replace('/^www\./i', '', strtolower((string) $host));
+            if (!$sourceHost || !$expectedHost || $normalize($sourceHost) !== $normalize($expectedHost)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Origen no permitido.']);
+                return;
+            }
+        }
+
         global $pdo;
         $padre = parent_current();
         $importe = cuna_importe();

@@ -3,31 +3,36 @@ name: CI
 on: [push, pull_request]
 
 jobs:
-  lint:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
-          extensions: pdo_sqlite, mbstring
+          php-version: '8.5'
+          extensions: pdo_sqlite, mbstring, zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar Tailwind + React
+        run: npm run build
 
       - name: PHP Lint
         run: |
           find . -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l
 
-  css:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - name: Pruebas de seguridad
+        run: php scripts/test-security.php
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Instalar dependencias
-        run: npm ci
-
-      - name: Compilar Tailwind
-        run: npm run build:css
+      - name: Smoke test
+        env:
+          GRANJA_ADMIN_PASSWORD: ci-test-password
+          GRANJA_DISABLE_MAIL: '1'
+        run: ./scripts/smoke.sh

@@ -17,6 +17,8 @@ class AuthController
             $error = 'La verificación ha caducado. Vuelve a introducir tu contraseña.';
         } elseif (($_GET['error'] ?? '') === '2fa_key') {
             $error = 'No se pudo descifrar el 2FA. Revisa APP_KEY en .env o restablece el 2FA.';
+        } elseif (($_GET['error'] ?? '') === 'timeout') {
+            $error = 'La sesión ha caducado por inactividad. Vuelve a iniciar sesión.';
         }
         $ip = client_ip();
         $MAX_ATTEMPTS = 5;
@@ -150,6 +152,7 @@ class AuthController
                     session_regenerate_id(true);
                     $_SESSION['admin_logged'] = true;
                     $_SESSION['admin_username'] = $user['usuario'];
+                    $_SESSION['admin_last_activity'] = time();
                     $this->clearPending();
                     header('Location: admin.php');
                     exit;

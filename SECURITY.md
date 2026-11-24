@@ -55,9 +55,12 @@ No hay una vulnerabilidad propia del proyecto relacionada con esto: el fallo est
 - Secretos y credenciales en `.env`, ignorado por Git; `.env.example` solo contiene placeholders.
 - Si falta `GRANJA_ADMIN_PASSWORD`, se genera una contraseña aleatoria en `data/.admin-password` (0600) en lugar de usar una por defecto.
 - `TRUST_PROXY=0` por defecto: no se confía en `X-Forwarded-For` salvo que se configure un proxy de confianza.
+- Fuentes, Bootstrap Icons y Alpine se sirven desde el propio dominio; no hay CDNs de terceros. CSP, `Permissions-Policy` y `Cross-Origin-Opener-Policy` en `.htaccess`.
+- La sesión del admin caduca por inactividad a los 30 minutos.
 - Consultas con sentencias preparadas (PDO).
 - Errores internos registrados con `error_log`, nunca mostrados al usuario.
-- Carpetas internas (`app/`, `data/`, `scripts/`, `src/`, `resources/`) y archivos `.env`, `AGENTS.md`, `README.md`, `package.json`, etc. bloqueados por `.htaccess`.
+- Carpetas internas (`app/`, `data/`, `scripts/`, `src/`, `resources/`) y archivos `.env`, `AGENTS.md`, `README.md`, `DEPLOY.md`, `package.json`, etc. bloqueados por `.htaccess`.
+- `robots.txt` y `sitemap.xml` dinámicos; el panel, login, cuenta y exportación llevan `noindex`.
 
 ## Despliegue seguro
 

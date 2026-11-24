@@ -133,6 +133,7 @@ require __DIR__ . '/../layouts/head.php';
                           data-min-weeks="1"
                           data-error-weeks="Por favor, selecciona al menos una semana."
                           data-error-server="Ocurrió un error en el servidor.">
+                        <?php echo csrf_field(); ?>
                         <input type="hidden" name="campamento" value="Navidad">
                         <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
 

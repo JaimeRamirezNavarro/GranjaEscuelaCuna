@@ -4,11 +4,7 @@ class ExportController
 {
     public function run(): void
     {
-        if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true) {
-            header('HTTP/1.1 403 Forbidden');
-            echo "Acceso denegado.";
-            return;
-        }
+        admin_require_login();
 
         global $pdo;
 

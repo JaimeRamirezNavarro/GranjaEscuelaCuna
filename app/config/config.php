@@ -33,13 +33,26 @@ function cuna_concepto(string $campamento, string $nino): string
     return 'Inscripción ' . $campamento . ' - ' . $nino;
 }
 
+function cuna_is_https(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        return true;
+    }
+    $trustProxy = filter_var(getenv('TRUST_PROXY') ?: '0', FILTER_VALIDATE_BOOLEAN);
+    if ($trustProxy) {
+        $proto = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+        return $proto === 'https';
+    }
+    return false;
+}
+
 function cuna_url(): string
 {
     $env = getenv('APP_URL');
     if ($env) {
         return rtrim($env, '/');
     }
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $https = cuna_is_https();
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     return ($https ? 'https' : 'http') . '://' . $host;
 }

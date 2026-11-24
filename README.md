@@ -130,7 +130,9 @@ El **color de fondo** también cambia con la temporada: invierno **azul**, Easte
 
 ```sh
 php -l archivo.php              # lint de un archivo
-./scripts/smoke.sh              # test de humo (levanta el servidor y comprueba 200)
+php scripts/migrate.php         # aplicar migraciones pendientes
+./scripts/smoke.sh              # test de humo
+./scripts/backup.sh             # backup de SQLite
 npm install                     # instalar dependencias de build
 npm run build                   # compilar Tailwind + islas React (Vite)
 npm run build:css               # solo Tailwind -> assets/tailwind.css
@@ -140,11 +142,16 @@ npm run watch:css               # recompilar Tailwind al guardar cambios
 
 Para desarrollo con React: `npm run dev` en una terminal y `VITE_DEV=1 php -S localhost:8000` en otra.
 
+**Despliegue completo:** ver [`DEPLOY.md`](DEPLOY.md).
+
 ## Notas de despliegue
 
-- En Apache, `.htaccess` protege `database.sqlite`, fuerza HTTPS y añade HSTS. Si tu hosting no tiene SSL, comenta el bloque `RewriteRule` de HTTPS.
+- En Apache, `.htaccess` protege `.env`, `database.sqlite`, fuerza HTTPS, añade HSTS/CSP y bloquea `app/`, `data/`, `scripts/` y `resources/`. Necesita `AllowOverride All`.
+- Fuentes, Bootstrap Icons y Alpine se sirven desde `assets/`; no hay CDNs de terceros.
+- `robots.txt` y `sitemap.xml` son dinámicos (`robots.php`, `sitemap.php`) y usan `APP_URL`.
 - El formulario envía un correo de confirmación con `mail()`; define `GRANJA_DISABLE_MAIL=1` para desactivarlo si no hay MTA configurado.
 - La exportación usa `.xlsx` si la extensión `zip` está disponible; si no, cae a CSV.
+- Backup: `DB_PATH`, `BACKUP_DIR`, `BACKUP_REMOTE` y `BACKUP_KEEP_DAYS`; ver `DEPLOY.md`.
 
 ## Seguridad
 

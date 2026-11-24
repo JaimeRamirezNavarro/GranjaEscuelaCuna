@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="<?php echo asset('assets/tailwind.css'); ?>">
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="<?php echo asset('assets/fonts/fonts.css'); ?>" rel="stylesheet">
     
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/vendor/bootstrap-icons/bootstrap-icons.css'); ?>">
     <link rel="stylesheet" href="<?php echo asset('assets/ui-enhancements.css'); ?>">
     <script src="<?php echo asset('assets/ui-enhancements.js'); ?>" defer></script>
 
@@ -45,7 +45,7 @@
     </div>
 
     <!-- Tarjeta de Login -->
-    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-white/60 shadow-2xl max-w-md w-full z-10 relative" data-aos="zoom-in">
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-white/60 shadow-2xl max-w-md w-full z-10 relative">
         
         <!-- Logo -->
         <div class="text-center mb-8">
