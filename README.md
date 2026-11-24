@@ -55,7 +55,7 @@ GOOGLE_CLIENT_SECRET=...
 APP_URL=https://tudominio.com
 ```
 
-En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callback.php?provider=google`. Si no configuras Google, el botón devuelve un aviso de "aún no configurado".
+En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callback.php`. Si no configuras Google, el botón devuelve un aviso de "aún no configurado".
 
 ### Pago y estado de la inscripción
 

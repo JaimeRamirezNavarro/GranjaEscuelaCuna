@@ -165,7 +165,7 @@ Cron diario (ejemplo a las 03:00):
 
 ## 10. OAuth (opcional)
 
-- Google Cloud Console: URI `https://tudominio.com/oauth_callback.php?provider=google`.
+- Google Cloud Console: URI `https://tudominio.com/oauth_callback.php`.
 - No hay Facebook: el acceso de padres es solo Google.
 - Rellena `APP_URL`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `.env`.
 

@@ -84,7 +84,7 @@ Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, or ex
 - Parents must be logged in to register a child. Session lives in `$_SESSION['padre']`; helpers in `app/Core/parent_auth.php`.
 - `inscribir.php` returns HTTP 401 with `login: true` when there is no parent session; `assets/forms.js` redirects to `cuenta.php`.
 - The camp forms prefill tutor fields from the session and use `app/Views/layouts/registration-gate.php` to show the login prompt / hide the submit button when logged out.
-- Parents log in **only with Google** (no email/password). OAuth is config-driven via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `APP_URL`. Redirect URI is `{APP_URL}/oauth_callback.php?provider=google`. If Google is not configured, `cuenta.php` returns `error=oauth_config`.
+- Parents log in **only with Google** (no email/password). OAuth is config-driven via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `APP_URL`. Redirect URI is `{APP_URL}/oauth_callback.php`. If Google is not configured, `cuenta.php` returns `error=oauth_config`.
 - OAuth state is stored in the session and validated in `oauth_callback.php`; `parent_redirect_target()` blocks open redirects.
 
 ## Payment & inscription status

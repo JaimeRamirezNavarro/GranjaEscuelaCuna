@@ -35,7 +35,9 @@ function oauth_base_url(): string
 
 function oauth_redirect_uri(string $provider): string
 {
-    return oauth_base_url() . '/oauth_callback.php?provider=' . urlencode($provider);
+    // Google exige coincidencia exacta y no admite query string en la URI
+    // registrada. El proveedor se guarda en sesión y se recupera en el callback.
+    return oauth_base_url() . '/oauth_callback.php';
 }
 
 // Petición HTTP GET que devuelve JSON decodificado (o null).
