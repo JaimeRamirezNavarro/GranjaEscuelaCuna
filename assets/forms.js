@@ -103,4 +103,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Atajos "semana completa": marcan/desmarcan los días de esa semana.
+    document.querySelectorAll('[data-week-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const week = btn.dataset.weekToggle;
+            const boxes = Array.from(
+                document.querySelectorAll(`input[type="checkbox"][data-week="${week}"]`)
+            );
+            if (!boxes.length) return;
+            const selectAll = !boxes.every((box) => box.checked);
+            boxes.forEach((box) => {
+                box.checked = selectAll;
+                box.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            btn.setAttribute('aria-pressed', selectAll ? 'true' : 'false');
+        });
+    });
 });

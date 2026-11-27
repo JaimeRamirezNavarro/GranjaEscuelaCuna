@@ -211,6 +211,16 @@ require __DIR__ . '/../layouts/head.php';
                         <!-- Bloque 3: Días -->
                         <div>
                             <span class="block text-sm font-bold text-winter-800 mb-3">Días de Asistencia</span>
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <button type="button" data-week-toggle="1" aria-pressed="false"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-winter-100 text-winter-800 text-xs font-bold transition">
+                                    <i class="bi bi-calendar2-week"></i> Semana 1 · 22, 23, 24 y 26 dic
+                                </button>
+                                <button type="button" data-week-toggle="2" aria-pressed="false"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-winter-100 text-winter-800 text-xs font-bold transition">
+                                    <i class="bi bi-calendar2-week"></i> Semana 2 · 29, 30, 31 dic y 2 ene
+                                </button>
+                            </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <?php
                                 $diasNavidad = [
@@ -227,7 +237,7 @@ require __DIR__ . '/../layouts/head.php';
                                 foreach ($diasNavidad as $diaCorto => $diaLargo):
                                 ?>
                                 <div>
-                                    <input type="checkbox" name="nDia<?php echo $iDia; ?>" id="nDia<?php echo $iDia; ?>" value="<?php echo htmlspecialchars($diaLargo); ?>" class="peer hidden">
+                                    <input type="checkbox" name="nDia<?php echo $iDia; ?>" id="nDia<?php echo $iDia; ?>" value="<?php echo htmlspecialchars($diaLargo); ?>" data-week="<?php echo $iDia <= 4 ? '1' : '2'; ?>" class="peer hidden">
                                     <label for="nDia<?php echo $iDia; ?>" class="flex flex-col items-center justify-center p-3 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
                                         <i class="bi bi-calendar2-week text-lg text-gray-300"></i>
                                         <span class="font-bold text-sm text-gray-700 mt-1"><?php echo htmlspecialchars($diaCorto); ?></span>
