@@ -54,7 +54,7 @@ $mobileCamp = fn(string $key): string => $ACTIVE === $key
                     </div>
 
                     <!-- Botón Reservar -->
-                    <a href="verano.php" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-secondary text-white font-bold hover:bg-secondary-600 transition">
+                    <a href="<?php echo cuna_campana()['url']; ?>" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-secondary text-white font-bold hover:bg-secondary-600 transition">
                         Reservar plaza
                     </a>
 
@@ -97,7 +97,7 @@ $mobileCamp = fn(string $key): string => $ACTIVE === $key
                 <i class="bi bi-person-circle text-primary-700"></i> <?php echo $navPadre ? 'Mis inscripciones' : 'Iniciar sesión'; ?>
             </a>
             <div class="pt-3">
-                <a href="verano.php" class="flex items-center justify-center gap-2 w-full py-3 rounded-full bg-secondary text-white font-bold hover:bg-secondary-600 transition">
+                <a href="<?php echo cuna_campana()['url']; ?>" class="flex items-center justify-center gap-2 w-full py-3 rounded-full bg-secondary text-white font-bold hover:bg-secondary-600 transition">
                     Reservar plaza
                 </a>
             </div>

@@ -23,7 +23,7 @@ require __DIR__ . '/../layouts/head.php';
             <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold">Campamento<br>de Navidad</h1>
             <p class="mt-4 text-xl max-w-xl text-white">Invierno <?php echo cuna_anio_campana('Navidad'); ?>: tradición navideña, contacto con los animales y diversión invernal al aire libre.</p>
             <div class="campo-facts campo-facts--inverse mt-8">
-                <div class="campo-fact"><strong>2 semanas</strong><span>Nochebuena y Reyes</span></div>
+                <div class="campo-fact"><strong>8 días</strong><span>Nochebuena y Reyes</span></div>
                 <div class="campo-fact"><strong>9:00–14:00</strong><span>Horario base</span></div>
                 <div class="campo-fact"><strong>3–12 años</strong><span>Por grupos de edad</span></div>
                 <div class="campo-fact"><strong>Consulta</strong><span>Precios y plazas</span></div>
@@ -107,10 +107,6 @@ require __DIR__ . '/../layouts/head.php';
                                     <span class="font-extrabold text-winter-800 text-sm sm:text-base">9:00 a 14:00</span>
                                 </div>
                                 <div class="flex justify-between items-center py-3">
-                                    <span class="text-gray-600 text-sm sm:text-sm">Aula Matinal (7:30 a 9:00)</span>
-                                    <span class="font-bold text-amber-800 text-sm sm:text-sm">Disponible</span>
-                                </div>
-                                <div class="flex justify-between items-center py-3">
                                     <span class="text-gray-600 text-sm sm:text-sm">Comedor (14:00 a 16:00)</span>
                                     <span class="font-bold text-amber-800 text-sm sm:text-sm">Disponible</span>
                                 </div>
@@ -129,9 +125,9 @@ require __DIR__ . '/../layouts/head.php';
                     <?php require __DIR__ . '/../layouts/registration-gate.php'; ?>
 
                     <form id="christmasForm" class="space-y-6" data-registration
-                          data-week-selector='input[type="checkbox"][name^="nSem"]'
+                          data-week-selector='input[type="checkbox"][name^="nDia"]'
                           data-min-weeks="1"
-                          data-error-weeks="Por favor, selecciona al menos una semana."
+                          data-error-weeks="Por favor, selecciona al menos un día."
                           data-error-server="Ocurrió un error en el servidor.">
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="campamento" value="Navidad">
@@ -191,39 +187,40 @@ require __DIR__ . '/../layouts/head.php';
                             </div>
                         </div>
 
-                        <!-- Bloque 3: Semanas -->
+                        <!-- Bloque 3: Días -->
                         <div>
-                            <span class="block text-sm font-bold text-winter-800 mb-3">Semanas de Asistencia</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <span class="block text-sm font-bold text-winter-800 mb-3">Días de Asistencia</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <?php
+                                $diasNavidad = [
+                                    '22 dic' => '22 de diciembre',
+                                    '23 dic' => '23 de diciembre',
+                                    '24 dic' => '24 de diciembre',
+                                    '26 dic' => '26 de diciembre',
+                                    '29 dic' => '29 de diciembre',
+                                    '30 dic' => '30 de diciembre',
+                                    '31 dic' => '31 de diciembre',
+                                    '2 ene'  => '2 de enero',
+                                ];
+                                $iDia = 1;
+                                foreach ($diasNavidad as $diaCorto => $diaLargo):
+                                ?>
                                 <div>
-                                    <input type="checkbox" name="nSem1" id="nSem1" value="Semana 1 (Nochebuena)" class="peer hidden">
-                                    <label for="nSem1" class="flex items-center gap-3 p-4 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
-                                        <i class="bi bi-tree-fill text-lg text-gray-300 peer-checked:text-winter-500"></i>
-                                        <span class="font-bold text-sm text-gray-700">Semana 1 (Nochebuena)</span>
+                                    <input type="checkbox" name="nDia<?php echo $iDia; ?>" id="nDia<?php echo $iDia; ?>" value="<?php echo htmlspecialchars($diaLargo); ?>" class="peer hidden">
+                                    <label for="nDia<?php echo $iDia; ?>" class="flex flex-col items-center justify-center p-3 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
+                                        <i class="bi bi-calendar2-week text-lg text-gray-300"></i>
+                                        <span class="font-bold text-sm text-gray-700 mt-1"><?php echo htmlspecialchars($diaCorto); ?></span>
                                     </label>
                                 </div>
-                                <div>
-                                    <input type="checkbox" name="nSem2" id="nSem2" value="Semana 2 (Reyes)" class="peer hidden">
-                                    <label for="nSem2" class="flex items-center gap-3 p-4 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
-                                        <i class="bi bi-star-fill text-lg text-gray-300 peer-checked:text-winter-500"></i>
-                                        <span class="font-bold text-sm text-gray-700">Semana 2 (Reyes)</span>
-                                    </label>
-                                </div>
+                                <?php $iDia++; endforeach; ?>
                             </div>
                         </div>
 
                         <!-- Bloque 4: Servicios -->
                         <div>
                             <span class="block text-sm font-bold text-winter-800 mb-3">Servicios Opcionales</span>
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <input type="checkbox" name="matinal" id="matinal" value="Si" class="peer hidden">
-                                    <label for="matinal" class="flex flex-col items-center justify-center p-4 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
-                                        <i class="bi bi-brightness-alt-high-fill text-xl text-amber-500"></i>
-                                        <span class="font-bold text-sm text-gray-700 mt-1">Aula Matinal</span>
-                                    </label>
-                                </div>
-                                <div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="sm:col-span-2">
                                     <input type="checkbox" name="comedor" id="comedor" value="Si" class="peer hidden">
                                     <label for="comedor" class="flex flex-col items-center justify-center p-4 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
                                         <i class="bi bi-cup-hot-fill text-xl text-red-500"></i>

@@ -34,7 +34,7 @@ require __DIR__ . '/../layouts/head.php';
                 <a href="#campamentos" class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-secondary text-white font-extrabold text-base hover:bg-secondary-600 transition">
                     Ver campamentos
                 </a>
-                <a href="verano.php" class="font-bold text-white underline underline-offset-4 decoration-2 hover:text-primary-200 transition">
+                <a href="<?php echo cuna_campana()['url']; ?>" class="font-bold text-white underline underline-offset-4 decoration-2 hover:text-primary-200 transition">
                     Reservar plaza
                 </a>
             </div>
@@ -280,7 +280,7 @@ require __DIR__ . '/../layouts/head.php';
             <div class="lg:col-span-6 lg:col-start-7 campo-card translate-y-6">
                 <h2 class="text-3xl font-extrabold text-primary-900">Reserva tu plaza</h2>
                 <p class="mt-4 text-base text-gray-700">Elige campamento, semana y servicios. Te confirmamos por correo.</p>
-                <a href="verano.php" class="mt-8 flex items-center justify-center w-full py-4 rounded-full bg-secondary text-white font-extrabold text-base hover:bg-secondary-600 transition">
+                <a href="<?php echo cuna_campana()['url']; ?>" class="mt-8 flex items-center justify-center w-full py-4 rounded-full bg-secondary text-white font-extrabold text-base hover:bg-secondary-600 transition">
                     Empezar inscripción
                 </a>
             </div>

@@ -97,7 +97,7 @@ class RegistrationController
         $opciones_arr = [];
         $semanas = [];
         foreach ($_POST as $key => $value) {
-            if ((strpos($key, 'sem') === 0 || strpos($key, 'eDia') === 0 || strpos($key, 'nSem') === 0 || $key === 'eMes') && $value !== '') {
+            if ((strpos($key, 'sem') === 0 || strpos($key, 'eDia') === 0 || strpos($key, 'nSem') === 0 || strpos($key, 'nDia') === 0 || $key === 'eMes') && $value !== '') {
                 $semanas[] = $value;
             }
         }
