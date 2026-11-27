@@ -105,19 +105,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Atajos "semana completa": marcan/desmarcan los días de esa semana.
-    document.querySelectorAll('[data-week-toggle]').forEach((btn) => {
+    const weekChips = Array.from(document.querySelectorAll('[data-week-toggle]'));
+    const weekBoxes = (btn) => Array.from(
+        document.querySelectorAll(`input[type="checkbox"][data-week="${btn.dataset.weekToggle}"]`)
+    );
+    const syncWeekChips = () => {
+        weekChips.forEach((btn) => {
+            const boxes = weekBoxes(btn);
+            if (!boxes.length) return;
+            const active = boxes.every((box) => box.checked);
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    };
+    weekChips.forEach((btn) => {
         btn.addEventListener('click', () => {
-            const week = btn.dataset.weekToggle;
-            const boxes = Array.from(
-                document.querySelectorAll(`input[type="checkbox"][data-week="${week}"]`)
-            );
+            const boxes = weekBoxes(btn);
             if (!boxes.length) return;
             const selectAll = !boxes.every((box) => box.checked);
             boxes.forEach((box) => {
                 box.checked = selectAll;
                 box.dispatchEvent(new Event('change', { bubbles: true }));
             });
-            btn.setAttribute('aria-pressed', selectAll ? 'true' : 'false');
+            syncWeekChips();
         });
     });
+    document.addEventListener('change', (event) => {
+        if (event.target.matches && event.target.matches('input[type="checkbox"][data-week]')) {
+            syncWeekChips();
+        }
+    });
+    syncWeekChips();
 });

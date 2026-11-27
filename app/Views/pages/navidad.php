@@ -210,18 +210,29 @@ require __DIR__ . '/../layouts/head.php';
 
                         <!-- Bloque 3: Días -->
                         <div>
-                            <span class="block text-sm font-bold text-winter-800 mb-3">Días de Asistencia</span>
-                            <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="block text-sm font-bold text-winter-800 mb-1">Días de Asistencia</span>
+                            <p class="text-xs text-gray-500 mb-3">Marca los días sueltos o elige una semana completa:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                                 <button type="button" data-week-toggle="1" aria-pressed="false"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-winter-100 text-winter-800 text-xs font-bold transition">
-                                    <i class="bi bi-calendar2-week"></i> Semana 1 · 22, 23, 24 y 26 dic
+                                        class="week-chip flex items-center gap-3 w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-2xl text-left transition">
+                                    <i class="bi bi-calendar2-week week-cal text-lg text-gray-300"></i>
+                                    <span class="flex flex-col leading-tight">
+                                        <span class="week-chip__label font-bold text-sm text-gray-700">Semana 1 completa</span>
+                                        <span class="week-chip__days text-xs text-gray-500">22, 23, 24 y 26 de diciembre</span>
+                                    </span>
+                                    <i class="bi bi-check-circle-fill week-chip__check ms-auto text-winter-500 text-lg"></i>
                                 </button>
                                 <button type="button" data-week-toggle="2" aria-pressed="false"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-winter-100 text-winter-800 text-xs font-bold transition">
-                                    <i class="bi bi-calendar2-week"></i> Semana 2 · 29, 30, 31 dic y 2 ene
+                                        class="week-chip flex items-center gap-3 w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-2xl text-left transition">
+                                    <i class="bi bi-calendar2-week week-cal text-lg text-gray-300"></i>
+                                    <span class="flex flex-col leading-tight">
+                                        <span class="week-chip__label font-bold text-sm text-gray-700">Semana 2 completa</span>
+                                        <span class="week-chip__days text-xs text-gray-500">29, 30, 31 de diciembre y 2 de enero</span>
+                                    </span>
+                                    <i class="bi bi-check-circle-fill week-chip__check ms-auto text-winter-500 text-lg"></i>
                                 </button>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="grid grid-cols-2 gap-3">
                                 <?php
                                 $diasNavidad = [
                                     '22 dic' => '22 de diciembre',

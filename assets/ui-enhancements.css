@@ -738,3 +738,12 @@ header::after { display: none !important; }
     color: var(--ink);
     border-bottom-color: var(--ink);
 }
+
+/* --- Navidad: atajos de semana completa --- */
+.week-chip { cursor: pointer; }
+.week-chip.is-active { background-color: #e0effe; border-color: #0288d1; }
+.week-chip.is-active .week-cal { color: #0288d1; }
+.week-chip.is-active .week-chip__label { color: #0c4a6e; }
+.week-chip.is-active .week-chip__days { color: #075985; }
+.week-chip__check { display: none; }
+.week-chip.is-active .week-chip__check { display: inline-block; }
