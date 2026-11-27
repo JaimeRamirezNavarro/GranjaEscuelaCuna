@@ -68,7 +68,7 @@ require __DIR__ . '/app/Views/layouts/head.php';
 - Schema changes belong in `app/migrations/NNN_name.sql` (new files auto-applied in order). `app/Models/Database.php` also runs `ensure_columns()` for pre-existing installs.
 - Migrations are gated by `data/.schema-version` (with `flock`), so no schema DDL runs on every request.
 - SQLite runs in **WAL** mode with `busy_timeout` and indexes on the queried columns — keep those pragmas.
-- Tables: `inscripciones` (`estado`: pendiente/pagada/confirmada/anulada, `padre_id`, `importe`), `usuarios` (admins), `padres` (parent accounts), `login_attempts`, `inscripcion_throttle`, `schema_migrations`.
+- Tables: `inscripciones` (`estado`: pendiente/pagada/confirmada/anulada, `padre_id`, `importe`, `edicion`), `usuarios` (admins), `padres` (parent accounts), `login_attempts`, `inscripcion_throttle`, `schema_migrations`.
 - `data/database.sqlite` may hold real PII — keep it out of git.
 
 ## Registration form → DB
@@ -76,6 +76,8 @@ require __DIR__ . '/app/Views/layouts/head.php';
 `navidad.php` / `easter.php` / `verano.php` submit via `fetch()` to `inscribir.php` (JSON). Handler is `assets/forms.js`; each form opts in via `data-registration`, `data-week-selector`, `data-min-weeks`, `data-error-weeks`, `data-error-server`.
 
 `inscribir.php` does, in order: parent-session check, CSRF + Origin, honeypot (`website` field), per-IP throttle (10/h), server-side validation (returns `fields` list), duplicate detection (same camp + DNI + child name), insert with `estado='pendiente'`, then payment email via `mail()` (set `GRANJA_DISABLE_MAIL=1` to disable).
+
+`edicion` (integer, migration `008`) is the camp edition year, **not** the registration year: it is computed with `cuna_anio_campana()` at insert (Verano registered in Nov 2026 → 2027). `backfill_edicion()` fills legacy rows once when migrating to v8. The admin filters by camp + edition by default to the active campaign.
 
 `observaciones` is a free-text column (migration `007`) capped at 1000 chars; used for single-day requests (select the week, write the exact day) and shown in admin, export and `mis-inscripciones.php`.
 

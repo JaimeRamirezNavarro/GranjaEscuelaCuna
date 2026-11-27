@@ -95,6 +95,9 @@ class RegistrationController
             return;
         }
 
+        // Edición del campamento (p. ej. Verano 2027 aunque se apunte en 2026).
+        $edicion = cuna_anio_campana($campamento);
+
         // Opciones dinámicas.
         $opciones_arr = [];
         $semanas = [];
@@ -128,10 +131,10 @@ class RegistrationController
 
             $stmt = $pdo->prepare("INSERT INTO inscripciones
                 (campamento, tutor_nombre, tutor_apellidos, tutor_dni, tutor_telefono, tutor_email,
-                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, opciones, estado, padre_id, importe)
+                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, opciones, estado, padre_id, importe, edicion)
                 VALUES
                 (:campamento, :tutor_nombre, :tutor_apellidos, :tutor_dni, :tutor_telefono, :tutor_email,
-                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :opciones, 'pendiente', :padre_id, :importe)");
+                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :opciones, 'pendiente', :padre_id, :importe, :edicion)");
 
             $stmt->execute([
                 ':campamento'      => $campamento,
@@ -148,6 +151,7 @@ class RegistrationController
                 ':opciones'        => $opciones_json,
                 ':padre_id'        => $padre['id'],
                 ':importe'         => $importe,
+                ':edicion'         => $edicion,
             ]);
 
             $pdo->prepare("INSERT INTO inscripcion_throttle (ip) VALUES (:ip)")->execute([':ip' => $ip]);

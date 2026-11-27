@@ -35,15 +35,24 @@ class AdminController
 
         if ($action === 'clear_camp') {
             $camp_to_clear = isset($_POST['camp']) ? trim($_POST['camp']) : '';
+            $ed_to_clear = isset($_POST['ed']) && ctype_digit((string) $_POST['ed']) ? (int) $_POST['ed'] : null;
             try {
+                $sql = "DELETE FROM inscripciones WHERE 1=1";
+                $bind = [];
+                $desc = 'todas las inscripciones';
                 if ($camp_to_clear !== '') {
-                    $stmt = $pdo->prepare("DELETE FROM inscripciones WHERE campamento = :camp");
-                    $stmt->execute([':camp' => $camp_to_clear]);
-                    $_SESSION['msg'] = "Se han eliminado todas las inscripciones del campamento de " . htmlspecialchars($camp_to_clear) . ".";
-                } else {
-                    $pdo->exec("DELETE FROM inscripciones");
-                    $_SESSION['msg'] = "Se han eliminado todas las inscripciones de la base de datos.";
+                    $sql .= " AND campamento = :camp";
+                    $bind[':camp'] = $camp_to_clear;
+                    $desc = 'el campamento de ' . htmlspecialchars($camp_to_clear);
                 }
+                if ($ed_to_clear !== null) {
+                    $sql .= " AND edicion = :ed";
+                    $bind[':ed'] = $ed_to_clear;
+                    $desc .= ' (' . $ed_to_clear . ')';
+                }
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($bind);
+                $_SESSION['msg'] = "Se han eliminado las inscripciones de {$desc}.";
             } catch (PDOException $e) {
                 error_log('AdminController (clear): ' . $e->getMessage());
                 $_SESSION['error'] = "No se pudieron vaciar los registros.";
@@ -95,39 +104,84 @@ class AdminController
             exit;
         }
 
-        // Estadísticas.
-        $total_registros = $pdo->query("SELECT COUNT(*) FROM inscripciones")->fetchColumn();
-        $total_verano = $pdo->query("SELECT COUNT(*) FROM inscripciones WHERE campamento = 'Verano'")->fetchColumn();
-        $total_navidad = $pdo->query("SELECT COUNT(*) FROM inscripciones WHERE campamento = 'Navidad'")->fetchColumn();
-        $total_easter = $pdo->query("SELECT COUNT(*) FROM inscripciones WHERE campamento = 'Easter'")->fetchColumn();
-        $por_mes = $pdo->query("SELECT strftime('%Y-%m', fecha_registro) AS mes, COUNT(*) AS total FROM inscripciones GROUP BY mes ORDER BY mes DESC LIMIT 6")->fetchAll();
+        // --- Campaña activa y filtros de edición ---------------------------
+        $activa = cuna_campana();
 
-        // Filtros.
-        $search = isset($_GET['q']) ? trim($_GET['q']) : '';
-        $camp_filter = isset($_GET['camp']) ? trim($_GET['camp']) : '';
-        $from = isset($_GET['from']) ? trim($_GET['from']) : '';
-        $to = isset($_GET['to']) ? trim($_GET['to']) : '';
-        $estado_filter = isset($_GET['estado']) ? trim($_GET['estado']) : '';
+        // Distinguir "sin filtros" (abrir en la edición actual) de filtros explícitos.
+        $param_keys = ['camp', 'ed', 'q', 'estado', 'from', 'to', 'page', 'all'];
+        $has_params = false;
+        foreach ($param_keys as $k) {
+            if (array_key_exists($k, $_GET)) {
+                $has_params = true;
+                break;
+            }
+        }
 
-        $where = "WHERE 1=1";
-        $params = [];
+        $camp_filter = isset($_GET['camp']) ? trim((string) $_GET['camp']) : '';
+        if (!in_array($camp_filter, ['Verano', 'Navidad', 'Easter'], true)) {
+            $camp_filter = '';
+        }
+
+        $ed_has = array_key_exists('ed', $_GET);
+        $ed_raw = $ed_has ? trim((string) $_GET['ed']) : '';
+
+        if (!$has_params) {
+            $camp_filter = $activa['campamento'];
+            $ed_filter = (string) $activa['anio'];
+        } elseif ($ed_has) {
+            $ed_filter = ctype_digit($ed_raw) ? (int) $ed_raw : '';
+        } elseif ($camp_filter !== '') {
+            $ed_filter = (int) cuna_anio_campana($camp_filter);
+        } else {
+            $ed_filter = '';
+        }
+
+        $search = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+        $from = isset($_GET['from']) ? trim((string) $_GET['from']) : '';
+        $to = isset($_GET['to']) ? trim((string) $_GET['to']) : '';
+        $estado_filter = isset($_GET['estado']) ? trim((string) $_GET['estado']) : '';
+        if (!in_array($estado_filter, ['pendiente', 'pagada', 'confirmada', 'anulada'], true)) {
+            $estado_filter = '';
+        }
+
+        // Años disponibles (+ edición activa y seleccionada aunque aún no tengan filas).
+        $ediciones = array_map('intval', $pdo->query(
+            "SELECT DISTINCT edicion FROM inscripciones WHERE edicion IS NOT NULL ORDER BY edicion DESC"
+        )->fetchAll(PDO::FETCH_COLUMN));
+        $ediciones[] = (int) $activa['anio'];
+        if ($ed_filter !== '') {
+            $ediciones[] = (int) $ed_filter;
+        }
+        $ediciones = array_values(array_unique($ediciones));
+        rsort($ediciones);
+
+        // Ámbito: campamento + edición (para las tarjetas y el resumen).
+        $where_scope = "WHERE 1=1";
+        $params_scope = [];
+        if ($camp_filter !== '') {
+            $where_scope .= " AND campamento = :camp";
+            $params_scope[':camp'] = $camp_filter;
+        }
+        if ($ed_filter !== '') {
+            $where_scope .= " AND edicion = :ed";
+            $params_scope[':ed'] = (int) $ed_filter;
+        }
+
+        $where = $where_scope;
+        $params = $params_scope;
 
         if ($search !== '') {
             $where .= " AND (
-                tutor_nombre LIKE :q 
-                OR tutor_apellidos LIKE :q 
-                OR tutor_dni LIKE :q 
-                OR tutor_telefono LIKE :q 
-                OR tutor_email LIKE :q 
-                OR nino_nombre LIKE :q 
+                tutor_nombre LIKE :q
+                OR tutor_apellidos LIKE :q
+                OR tutor_dni LIKE :q
+                OR tutor_telefono LIKE :q
+                OR tutor_email LIKE :q
+                OR nino_nombre LIKE :q
                 OR nino_apellidos LIKE :q
                 OR nino_nacimiento LIKE :q
             )";
             $params[':q'] = '%' . $search . '%';
-        }
-        if ($camp_filter !== '') {
-            $where .= " AND campamento = :camp";
-            $params[':camp'] = $camp_filter;
         }
         if ($from !== '') {
             $where .= " AND fecha_registro >= :from";
@@ -141,6 +195,23 @@ class AdminController
             $where .= " AND estado = :estado";
             $params[':estado'] = $estado_filter;
         }
+
+        // Tarjetas del ámbito seleccionado (independientes de búsqueda/estado).
+        $statsStmt = $pdo->prepare("SELECT COUNT(*) AS total,
+            COALESCE(SUM(estado = 'pendiente'), 0) AS pendiente,
+            COALESCE(SUM(estado = 'pagada'), 0) AS pagada,
+            COALESCE(SUM(estado = 'confirmada'), 0) AS confirmada,
+            COALESCE(SUM(estado = 'anulada'), 0) AS anulada
+            FROM inscripciones $where_scope");
+        $statsStmt->execute($params_scope);
+        $stats = $statsStmt->fetch();
+
+        // Resumen de todas las ediciones (para saltar de una a otra).
+        $resumen_ediciones = $pdo->query("SELECT campamento, edicion, COUNT(*) AS total,
+            COALESCE(SUM(estado = 'pendiente'), 0) AS pendiente
+            FROM inscripciones
+            GROUP BY campamento, edicion
+            ORDER BY edicion DESC, campamento")->fetchAll();
 
         try {
             $countStmt = $pdo->prepare("SELECT COUNT(*) FROM inscripciones $where");

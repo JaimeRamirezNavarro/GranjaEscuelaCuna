@@ -10,6 +10,7 @@ class ExportController
 
         $search = isset($_GET['q']) ? trim($_GET['q']) : '';
         $camp_filter = isset($_GET['camp']) ? trim($_GET['camp']) : '';
+        $ed = isset($_GET['ed']) ? trim((string) $_GET['ed']) : '';
         $from = isset($_GET['from']) ? trim($_GET['from']) : '';
         $to = isset($_GET['to']) ? trim($_GET['to']) : '';
         $estado = isset($_GET['estado']) ? trim($_GET['estado']) : '';
@@ -29,6 +30,10 @@ class ExportController
             $where .= " AND campamento = :camp";
             $params[':camp'] = $camp_filter;
         }
+        if ($ed !== '' && ctype_digit($ed)) {
+            $where .= " AND edicion = :ed";
+            $params[':ed'] = (int) $ed;
+        }
         if ($from !== '') {
             $where .= " AND fecha_registro >= :from";
             $params[':from'] = $from . ' 00:00:00';
@@ -47,7 +52,7 @@ class ExportController
         $inscripciones = $stmt->fetchAll();
 
         $headers = [
-            'Campamento', 'Nombre Niño/a', 'Apellidos Niño/a', 'Fecha Nacimiento',
+            'Campamento', 'Edición', 'Nombre Niño/a', 'Apellidos Niño/a', 'Fecha Nacimiento',
             'Nombre Tutor/a', 'Apellidos Tutor/a', 'DNI Tutor/a', 'Teléfono Tutor/a',
             'Email Tutor/a', 'Semanas Seleccionadas', 'Aula Matinal', 'Comedor',
             'Estado', 'Alergias / Indicaciones', 'Observaciones', 'Fecha de Registro',
@@ -62,6 +67,7 @@ class ExportController
 
             $rows[] = [
                 $row['campamento'],
+                $row['edicion'] ?? '',
                 $row['nino_nombre'],
                 $row['nino_apellidos'],
                 date('d/m/Y', strtotime($row['nino_nacimiento'])),

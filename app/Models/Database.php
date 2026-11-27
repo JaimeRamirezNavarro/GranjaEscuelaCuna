@@ -111,6 +111,29 @@ function seed_admin(PDO $pdo): void
     }
 }
 
+// Rellena la edición de inscripciones antiguas aplicando la regla del campamento
+// a su fecha de registro. Se ejecuta una sola vez (al pasar a la versión 8).
+function backfill_edicion(PDO $pdo): void
+{
+    if (!function_exists('cuna_anio_campana')) {
+        require_once dirname(__DIR__) . '/config/config.php';
+    }
+
+    $rows = $pdo->query("SELECT id, campamento, fecha_registro FROM inscripciones WHERE edicion IS NULL")->fetchAll();
+    if (!$rows) {
+        return;
+    }
+
+    $upd = $pdo->prepare("UPDATE inscripciones SET edicion = :ed WHERE id = :id");
+    foreach ($rows as $row) {
+        $ts = strtotime((string) ($row['fecha_registro'] ?: 'now')) ?: time();
+        $upd->execute([
+            ':ed' => cuna_anio_campana((string) $row['campamento'], $ts),
+            ':id' => (int) $row['id'],
+        ]);
+    }
+}
+
 try {
     $pdo = new PDO("sqlite:" . $db_path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -143,6 +166,11 @@ try {
         } else {
             migrate($pdo);
         }
+    }
+
+    // Instalaciones que ya tenían inscripciones antes de existir `edicion`.
+    if ($current < 8) {
+        backfill_edicion($pdo);
     }
 
     seed_admin($pdo);
