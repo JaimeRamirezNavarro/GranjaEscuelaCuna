@@ -75,6 +75,7 @@ class RegistrationController
         $ninoApellidos  = trim(filter_input(INPUT_POST, 'ninoApellidos', FILTER_UNSAFE_RAW) ?? '');
         $ninoNacimiento = trim(filter_input(INPUT_POST, 'ninoNacimiento', FILTER_UNSAFE_RAW) ?? '');
         $alergias       = trim(filter_input(INPUT_POST, 'alergias', FILTER_UNSAFE_RAW) ?? '');
+        $observaciones  = trim(filter_input(INPUT_POST, 'observaciones', FILTER_UNSAFE_RAW) ?? '');
 
         // Validación en servidor.
         $errors = [];
@@ -87,6 +88,7 @@ class RegistrationController
         if ($ninoNombre === '' || mb_strlen($ninoNombre) > 100) $errors[] = 'ninoNombre';
         if ($ninoApellidos === '' || mb_strlen($ninoApellidos) > 150) $errors[] = 'ninoApellidos';
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $ninoNacimiento)) $errors[] = 'ninoNacimiento';
+        if (mb_strlen($observaciones) > 1000) $errors[] = 'observaciones';
 
         if ($errors) {
             echo json_encode(['success' => false, 'message' => 'Algunos campos no son válidos. Revisa el formulario.', 'fields' => $errors]);
@@ -126,10 +128,10 @@ class RegistrationController
 
             $stmt = $pdo->prepare("INSERT INTO inscripciones
                 (campamento, tutor_nombre, tutor_apellidos, tutor_dni, tutor_telefono, tutor_email,
-                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, opciones, estado, padre_id, importe)
+                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, opciones, estado, padre_id, importe)
                 VALUES
                 (:campamento, :tutor_nombre, :tutor_apellidos, :tutor_dni, :tutor_telefono, :tutor_email,
-                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :opciones, 'pendiente', :padre_id, :importe)");
+                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :opciones, 'pendiente', :padre_id, :importe)");
 
             $stmt->execute([
                 ':campamento'      => $campamento,
@@ -142,6 +144,7 @@ class RegistrationController
                 ':nino_apellidos'  => $ninoApellidos,
                 ':nino_nacimiento' => $ninoNacimiento,
                 ':alergias'        => $alergias !== '' ? $alergias : 'Ninguna',
+                ':observaciones'   => $observaciones !== '' ? $observaciones : null,
                 ':opciones'        => $opciones_json,
                 ':padre_id'        => $padre['id'],
                 ':importe'         => $importe,

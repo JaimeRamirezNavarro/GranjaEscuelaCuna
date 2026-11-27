@@ -204,7 +204,19 @@ require __DIR__ . '/../layouts/head.php';
 
                         <!-- Bloque 3: Semanas -->
                         <div>
-                            <span class="block text-sm font-bold text-primary-800 mb-3">Selecciona las Semanas</span>
+                            <span class="block text-sm font-bold text-primary-800 mb-3">Semanas de Asistencia</span>
+
+                            <div class="mb-4 p-4 bg-amber-50 border-l-4 border-amber-400 rounded-r-2xl">
+                                <p class="text-sm font-extrabold text-amber-900 flex items-center gap-2">
+                                    <i class="bi bi-info-circle-fill"></i> ¿Solo necesitas días sueltos?
+                                </p>
+                                <p class="text-sm text-amber-800 mt-1 leading-relaxed">
+                                    Marca la <strong>semana</strong> en la que está el día que quieres y escríbelo en
+                                    <strong>Observaciones</strong> (por ejemplo: «solo el martes 30 de junio»).
+                                    Con eso reservamos la semana correcta y ajustamos la inscripción al día que nos indiques.
+                                </p>
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 
                                 <!-- Semana 1 -->
@@ -279,6 +291,15 @@ require __DIR__ . '/../layouts/head.php';
                                     </label>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Bloque 4: Observaciones -->
+                        <div>
+                            <label for="observaciones" class="block text-sm font-bold text-primary-800 mb-1">Observaciones</label>
+                            <p class="text-xs text-gray-500 mb-3">Días sueltos, horarios especiales, recogida, etc.</p>
+                            <textarea id="observaciones" name="observaciones" rows="3" maxlength="1000"
+                                      placeholder="Ejemplo: «Viene solo el martes 30 de junio» o «los viernes sale a las 13:00»."
+                                      class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-primary-500 focus:outline-none transition"></textarea>
                         </div>
 
                         <!-- Bloque 4: Servicios Adicionales -->

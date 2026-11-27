@@ -77,6 +77,8 @@ require __DIR__ . '/app/Views/layouts/head.php';
 
 `inscribir.php` does, in order: parent-session check, CSRF + Origin, honeypot (`website` field), per-IP throttle (10/h), server-side validation (returns `fields` list), duplicate detection (same camp + DNI + child name), insert with `estado='pendiente'`, then payment email via `mail()` (set `GRANJA_DISABLE_MAIL=1` to disable).
 
+`observaciones` is a free-text column (migration `007`) capped at 1000 chars; used for single-day requests (select the week, write the exact day) and shown in admin, export and `mis-inscripciones.php`.
+
 Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, `nDia`, or exactly `eMes` are saved as weeks/days; `matinal`/`comedor` must equal `Si`. Keep `data-week-selector` in sync.
 
 ## Parent accounts / OAuth

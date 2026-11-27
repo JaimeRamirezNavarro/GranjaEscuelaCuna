@@ -119,6 +119,12 @@ require __DIR__ . '/../layouts/head.php';
                                     <?php echo $matinal ? 'Matinal' : ''; ?><?php echo $matinal && $comedor ? ' · ' : ''; ?><?php echo $comedor ? 'Comedor' : ''; ?><?php echo (!$matinal && !$comedor) ? 'Ninguno' : ''; ?>
                                 </dd>
                             </div>
+                            <?php if (!empty($ins['observaciones'])): ?>
+                            <div class="sm:col-span-2 flex justify-between gap-3 py-2 border-b border-gray-50">
+                                <dt class="text-gray-400">Observaciones</dt>
+                                <dd class="font-bold text-gray-700 text-right"><?php echo nl2br(htmlspecialchars($ins['observaciones'])); ?></dd>
+                            </div>
+                            <?php endif; ?>
                             <div class="flex justify-between gap-3 py-2 border-b border-gray-50">
                                 <dt class="text-gray-400">Importe</dt>
                                 <dd class="font-extrabold text-gray-800 text-right"><?php echo cuna_importe_fmt($importe); ?></dd>

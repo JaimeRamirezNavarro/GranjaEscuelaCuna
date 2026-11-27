@@ -260,6 +260,12 @@
                                             <?php if ($matinal): ?><span class="inline-block px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 text-[10px] font-bold">Matinal</span><?php endif; ?>
                                             <?php if ($comedor): ?><span class="inline-block px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">Comedor</span><?php endif; ?>
                                         </div>
+                                        <?php if (!empty($row['observaciones'])): ?>
+                                        <div class="mt-1.5 text-[11px] text-gray-600 italic flex items-start gap-1" title="<?php echo htmlspecialchars($row['observaciones']); ?>">
+                                            <i class="bi bi-chat-left-text mt-0.5 flex-shrink-0"></i>
+                                            <span><?php echo htmlspecialchars(mb_strimwidth($row['observaciones'], 0, 100, '…')); ?></span>
+                                        </div>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="px-6 py-4">
                                         <?php if (strtolower($row['alergias']) !== 'ninguna' && trim($row['alergias']) !== ''): ?>
