@@ -381,14 +381,14 @@
                 <?php if ($total_pages > 1): ?>
                 <div class="flex items-center gap-1">
                     <?php
-                    $base = array_filter([
-                        'q' => $search,
-                        'camp' => $camp_filter,
-                        'ed' => (string) $ed_filter,
-                        'from' => $from,
-                        'to' => $to,
-                        'estado' => $estado_filter,
-                    ], fn($v) => $v !== '');
+                    // camp/ed se incluyen siempre (aunque estén vacíos = "todos"),
+                    // para que la paginación no vuelva a la edición activa.
+                    $base = ['camp' => $camp_filter, 'ed' => (string) $ed_filter];
+                    foreach (['q' => $search, 'from' => $from, 'to' => $to, 'estado' => $estado_filter] as $k => $v) {
+                        if ($v !== '') {
+                            $base[$k] = $v;
+                        }
+                    }
                     $link = fn(int $p): string => 'admin.php?' . http_build_query($base + ['page' => $p]);
                     ?>
                     <a href="<?php echo htmlspecialchars($link(max(1, $page - 1))); ?>" class="px-3 py-2 rounded-full text-sm font-bold <?php echo $page <= 1 ? 'text-gray-300 pointer-events-none' : 'text-primary-600 hover:bg-primary-50'; ?>"><i class="bi bi-chevron-left"></i></a>
