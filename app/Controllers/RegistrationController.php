@@ -76,6 +76,7 @@ class RegistrationController
         $ninoNacimiento = trim(filter_input(INPUT_POST, 'ninoNacimiento', FILTER_UNSAFE_RAW) ?? '');
         $alergias       = trim(filter_input(INPUT_POST, 'alergias', FILTER_UNSAFE_RAW) ?? '');
         $observaciones  = trim(filter_input(INPUT_POST, 'observaciones', FILTER_UNSAFE_RAW) ?? '');
+        $autorizaImagen = !empty($_POST['autorizaImagen']) ? 1 : 0;
 
         // Validación en servidor.
         $errors = [];
@@ -131,10 +132,10 @@ class RegistrationController
 
             $stmt = $pdo->prepare("INSERT INTO inscripciones
                 (campamento, tutor_nombre, tutor_apellidos, tutor_dni, tutor_telefono, tutor_email,
-                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, opciones, estado, padre_id, importe, edicion)
+                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, autoriza_imagen, opciones, estado, padre_id, importe, edicion)
                 VALUES
                 (:campamento, :tutor_nombre, :tutor_apellidos, :tutor_dni, :tutor_telefono, :tutor_email,
-                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :opciones, 'pendiente', :padre_id, :importe, :edicion)");
+                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :autoriza_imagen, :opciones, 'pendiente', :padre_id, :importe, :edicion)");
 
             $stmt->execute([
                 ':campamento'      => $campamento,
@@ -148,6 +149,7 @@ class RegistrationController
                 ':nino_nacimiento' => $ninoNacimiento,
                 ':alergias'        => $alergias !== '' ? $alergias : 'Ninguna',
                 ':observaciones'   => $observaciones !== '' ? $observaciones : null,
+                ':autoriza_imagen' => $autorizaImagen,
                 ':opciones'        => $opciones_json,
                 ':padre_id'        => $padre['id'],
                 ':importe'         => $importe,

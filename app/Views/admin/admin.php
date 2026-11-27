@@ -261,6 +261,7 @@
                             <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Tutor / Contacto</th>
                             <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Semanas / Opciones</th>
                             <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Alergias</th>
+                            <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Fotos</th>
                             <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Fecha</th>
                             <th class="px-6 py-4 font-bold text-gray-500 uppercase tracking-wider text-xs">Estado</th>
                             <th class="px-6 py-4 font-bold text-center text-gray-500 uppercase tracking-wider text-xs">Acción</th>
@@ -326,6 +327,19 @@
                                             <span class="text-gray-400 text-xs">Ninguna</span>
                                         <?php endif; ?>
                                     </td>
+                                    <td class="px-6 py-4">
+                                        <?php if ($row['autoriza_imagen'] === null): ?>
+                                            <span class="text-gray-400 text-xs" title="No registrado (inscripción anterior al campo)">—</span>
+                                        <?php elseif ((int) $row['autoriza_imagen'] === 1): ?>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-green-50 text-green-700 text-xs font-bold border border-green-100" title="Autoriza el uso de imágenes">
+                                                <i class="bi bi-camera-fill"></i> Sí
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-500 text-xs font-bold" title="No autoriza el uso de imágenes">
+                                                <i class="bi bi-camera-video-off-fill"></i> No
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="px-6 py-4 text-xs text-gray-400">
                                         <?php echo date('d/m/Y H:i', strtotime($row['fecha_registro'])); ?>
                                     </td>
@@ -366,7 +380,7 @@
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="8" class="text-center py-16 text-gray-400 font-bold">
+                                <td colspan="9" class="text-center py-16 text-gray-400 font-bold">
                                     <i class="bi bi-inbox text-5xl block mb-3 text-gray-300"></i>
                                     No hay inscripciones para <?php echo htmlspecialchars($scopeName); ?>.
                                 </td>

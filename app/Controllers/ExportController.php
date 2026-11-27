@@ -55,7 +55,7 @@ class ExportController
             'Campamento', 'Edición', 'Nombre Niño/a', 'Apellidos Niño/a', 'Fecha Nacimiento',
             'Nombre Tutor/a', 'Apellidos Tutor/a', 'DNI Tutor/a', 'Teléfono Tutor/a',
             'Email Tutor/a', 'Semanas Seleccionadas', 'Aula Matinal', 'Comedor',
-            'Estado', 'Alergias / Indicaciones', 'Observaciones', 'Fecha de Registro',
+            'Estado', 'Alergias / Indicaciones', 'Observaciones', 'Autoriza Imágenes', 'Fecha de Registro',
         ];
 
         $rows = [];
@@ -82,6 +82,7 @@ class ExportController
                 $row['estado'] ?? 'pendiente',
                 $row['alergias'],
                 $row['observaciones'] ?? '',
+                $row['autoriza_imagen'] === null ? 'No registrado' : ((int) $row['autoriza_imagen'] === 1 ? 'Sí' : 'No'),
                 date('d/m/Y H:i', strtotime($row['fecha_registro'])),
             ];
         }
