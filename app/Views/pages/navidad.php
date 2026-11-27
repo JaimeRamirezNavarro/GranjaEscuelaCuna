@@ -24,9 +24,9 @@ require __DIR__ . '/../layouts/head.php';
             <p class="mt-4 text-xl max-w-xl text-white">Invierno <?php echo cuna_anio_campana('Navidad'); ?>: tradición navideña, contacto con los animales y diversión invernal al aire libre.</p>
             <div class="campo-facts campo-facts--inverse mt-8">
                 <div class="campo-fact"><strong>8 días</strong><span>Nochebuena y Reyes</span></div>
-                <div class="campo-fact"><strong>9:00–14:00</strong><span>Horario base</span></div>
+                <div class="campo-fact"><strong>8:30–14:00</strong><span>Horario base</span></div>
                 <div class="campo-fact"><strong>3–12 años</strong><span>Por grupos de edad</span></div>
-                <div class="campo-fact"><strong>Consulta</strong><span>Precios y plazas</span></div>
+                <div class="campo-fact"><strong>64 €</strong><span>Por semana</span></div>
             </div>
         </div>
     </header>
@@ -101,15 +101,36 @@ require __DIR__ . '/../layouts/head.php';
                             <i class="bi bi-clock-history text-blue-500"></i> Horarios y Servicios
                         </h3>
                         <div class="bg-gray-50 p-6">
-                            <div class="space-y-4">
-                                <div class="flex justify-between items-center py-3">
-                                    <span class="font-bold text-gray-700 text-sm sm:text-base">Horario de Actividades</span>
-                                    <span class="font-extrabold text-winter-800 text-sm sm:text-base">9:00 a 14:00</span>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="font-bold text-gray-700 text-sm sm:text-base">Horario base</span>
+                                    <span class="font-extrabold text-winter-800 text-sm sm:text-base">8:30 a 14:00</span>
                                 </div>
-                                <div class="flex justify-between items-center py-3">
-                                    <span class="text-gray-600 text-sm sm:text-sm">Comedor (14:00 a 16:00)</span>
-                                    <span class="font-bold text-amber-800 text-sm sm:text-sm">Disponible</span>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-gray-600 text-sm">Con comedor</span>
+                                    <span class="font-bold text-amber-800 text-sm">8:30 a 16:00</span>
                                 </div>
+
+                                <div class="border-t border-gray-200 pt-4 mt-2 space-y-2">
+                                    <div class="flex justify-between items-center gap-3 py-1.5">
+                                        <span class="text-gray-700 text-sm">Semana de 4 días <span class="text-gray-400">(8:30–14:00)</span></span>
+                                        <span class="font-extrabold text-winter-800 text-sm whitespace-nowrap">64 €</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-3 py-1.5">
+                                        <span class="text-gray-700 text-sm">Semana de 4 días <span class="text-gray-400">(8:30–16:00, con comedor)</span></span>
+                                        <span class="font-extrabold text-winter-800 text-sm whitespace-nowrap">88 €</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-3 py-1.5">
+                                        <span class="text-gray-700 text-sm">Día suelto <span class="text-gray-400">(8:30–14:00)</span></span>
+                                        <span class="font-extrabold text-winter-800 text-sm whitespace-nowrap">22 €</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-3 py-1.5">
+                                        <span class="text-gray-700 text-sm">Día suelto <span class="text-gray-400">(8:30–16:00, con comedor)</span></span>
+                                        <span class="font-extrabold text-winter-800 text-sm whitespace-nowrap">29 €</span>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs text-gray-500 pt-2">Descuento del 10 % para hermanos.</p>
                             </div>
                         </div>
                     </div>
@@ -225,6 +246,7 @@ require __DIR__ . '/../layouts/head.php';
                                     <label for="comedor" class="flex flex-col items-center justify-center p-4 bg-white border-2 border-gray-200 rounded-2xl cursor-pointer peer-checked:border-winter-500 peer-checked:bg-winter-50/50 hover:border-winter-300 transition-all duration-200 select-none">
                                         <i class="bi bi-cup-hot-fill text-xl text-red-500"></i>
                                         <span class="font-bold text-sm text-gray-700 mt-1">Comedor</span>
+                                        <span class="text-xs text-gray-400">Hasta las 16:00</span>
                                     </label>
                                 </div>
                             </div>
