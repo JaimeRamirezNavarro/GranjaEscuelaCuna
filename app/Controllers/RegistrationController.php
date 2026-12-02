@@ -206,6 +206,12 @@ class RegistrationController
                  . "Reply-To: {$from}\r\n"
                  . "Content-Type: text/plain; charset=UTF-8\r\n";
 
+        // Copia oculta para que la granja conserve constancia de lo enviado.
+        $bcc = filter_var(trim((string) getenv('MAIL_BCC')), FILTER_VALIDATE_EMAIL);
+        if ($bcc) {
+            $headers .= "Bcc: {$bcc}\r\n";
+        }
+
         if (!@mail($to, $subject, $body, $headers, '-f ' . $from)) {
             error_log('RegistrationController: mail() falló para ' . $to);
         }
