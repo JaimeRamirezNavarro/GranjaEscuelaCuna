@@ -273,7 +273,7 @@
                                 $opciones = json_decode($row['opciones'], true);
                                 $semanas_str = '';
                                 if ($opciones && isset($opciones['semanas'])) {
-                                    $semanas_str = implode(', ', $opciones['semanas']);
+                                    $semanas_str = cuna_resumen_dias($opciones['semanas']);
                                 }
                                 $matinal = ($opciones && isset($opciones['matinal']) && $opciones['matinal'] === 'Sí');
                                 $comedor = ($opciones && isset($opciones['comedor']) && $opciones['comedor'] === 'Sí');

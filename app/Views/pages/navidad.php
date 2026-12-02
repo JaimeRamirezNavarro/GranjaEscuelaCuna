@@ -218,7 +218,7 @@ require __DIR__ . '/../layouts/head.php';
                                     <i class="bi bi-calendar2-week week-cal text-lg text-gray-300"></i>
                                     <span class="flex flex-col leading-tight">
                                         <span class="week-chip__label font-bold text-sm text-gray-700">Semana 1 completa</span>
-                                        <span class="week-chip__days text-xs text-gray-500">22, 23, 24 y 26 de diciembre</span>
+                                        <span class="week-chip__days text-xs text-gray-500">28, 29, 30 y 31 de diciembre</span>
                                     </span>
                                     <i class="bi bi-check-circle-fill week-chip__check ms-auto text-winter-500 text-lg"></i>
                                 </button>
@@ -227,7 +227,7 @@ require __DIR__ . '/../layouts/head.php';
                                     <i class="bi bi-calendar2-week week-cal text-lg text-gray-300"></i>
                                     <span class="flex flex-col leading-tight">
                                         <span class="week-chip__label font-bold text-sm text-gray-700">Semana 2 completa</span>
-                                        <span class="week-chip__days text-xs text-gray-500">29, 30, 31 de diciembre y 2 de enero</span>
+                                        <span class="week-chip__days text-xs text-gray-500">4, 5, 7 y 8 de enero</span>
                                     </span>
                                     <i class="bi bi-check-circle-fill week-chip__check ms-auto text-winter-500 text-lg"></i>
                                 </button>
@@ -235,14 +235,14 @@ require __DIR__ . '/../layouts/head.php';
                             <div class="grid grid-cols-2 gap-3">
                                 <?php
                                 $diasNavidad = [
-                                    '22 dic' => '22 de diciembre',
-                                    '23 dic' => '23 de diciembre',
-                                    '24 dic' => '24 de diciembre',
-                                    '26 dic' => '26 de diciembre',
-                                    '29 dic' => '29 de diciembre',
-                                    '30 dic' => '30 de diciembre',
-                                    '31 dic' => '31 de diciembre',
-                                    '2 ene'  => '2 de enero',
+                                    '28 dic' => 'S1-28',
+                                    '29 dic' => 'S1-29',
+                                    '30 dic' => 'S1-30',
+                                    '31 dic' => 'S1-31',
+                                    '4 ene'  => 'S2-4',
+                                    '5 ene'  => 'S2-5',
+                                    '7 ene'  => 'S2-7',
+                                    '8 ene'  => 'S2-8',
                                 ];
                                 $iDia = 1;
                                 foreach ($diasNavidad as $diaCorto => $diaLargo):

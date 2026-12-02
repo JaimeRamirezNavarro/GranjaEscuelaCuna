@@ -79,6 +79,8 @@ require __DIR__ . '/app/Views/layouts/head.php';
 
 `edicion` (integer, migration `008`) is the camp edition year, **not** the registration year: it is computed with `cuna_anio_campana()` at insert (Verano registered in Nov 2026 → 2027). `backfill_edicion()` fills legacy rows once when migrating to v8. The admin filters by camp + edition by default to the active campaign.
 
+Navidad single-day values are stored compactly as `S1-28`…`S1-31` and `S2-4`…`S2-8`; use `cuna_resumen_dias()` to render them (`S1: 28, 29, 30, 31 · S2: 4, 5, 7, 8`) in admin, export and `mis-inscripciones.php`.
+
 `autoriza_imagen` (migration `009`) stores the photo-consent checkbox: `1` sí, `0` no, `NULL` en inscripciones anteriores; se muestra en el panel (columna Fotos) y en el Excel.
 
 `observaciones` is a free-text column (migration `007`) capped at 1000 chars; used for single-day requests (select the week, write the exact day) and shown in admin, export and `mis-inscripciones.php`.

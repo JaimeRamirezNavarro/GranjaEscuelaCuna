@@ -33,6 +33,32 @@ function cuna_concepto(string $campamento, string $nino): string
     return 'Inscripción ' . $campamento . ' - ' . $nino;
 }
 
+// Resumen compacto de días/semanas para el panel: "S1: 28, 29, 30, 31 · S2: 4, 5, 7, 8".
+function cuna_resumen_dias(array $items): string
+{
+    $grupos = [1 => [], 2 => []];
+    $otros = [];
+    foreach ($items as $item) {
+        $item = trim((string) $item);
+        if (preg_match('/^S([12])-(\d+)$/', $item, $m)) {
+            $grupos[(int) $m[1]][] = (int) $m[2];
+        } elseif ($item !== '') {
+            $otros[] = $item;
+        }
+    }
+
+    $partes = [];
+    foreach ([1, 2] as $semana) {
+        if ($grupos[$semana]) {
+            $partes[] = 'S' . $semana . ': ' . implode(', ', $grupos[$semana]);
+        }
+    }
+    if ($otros) {
+        $partes[] = implode(', ', $otros);
+    }
+    return implode(' · ', $partes);
+}
+
 function cuna_is_https(): bool
 {
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {

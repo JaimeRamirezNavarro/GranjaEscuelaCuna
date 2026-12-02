@@ -61,7 +61,7 @@ class ExportController
         $rows = [];
         foreach ($inscripciones as $row) {
             $opciones = json_decode($row['opciones'], true);
-            $semanas_str = ($opciones && isset($opciones['semanas'])) ? implode(', ', $opciones['semanas']) : '';
+            $semanas_str = ($opciones && isset($opciones['semanas'])) ? cuna_resumen_dias($opciones['semanas']) : '';
             $matinal = ($opciones && isset($opciones['matinal'])) ? $opciones['matinal'] : 'No';
             $comedor = ($opciones && isset($opciones['comedor'])) ? $opciones['comedor'] : 'No';
 

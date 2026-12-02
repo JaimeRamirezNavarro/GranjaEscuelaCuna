@@ -52,7 +52,7 @@ require __DIR__ . '/../layouts/head.php';
                     $meta      = cuna_estado_meta($estado);
                     $importe   = (float) ($ins['importe'] ?? cuna_importe());
                     $opciones  = json_decode($ins['opciones'], true);
-                    $semanas   = ($opciones && !empty($opciones['semanas'])) ? implode(', ', $opciones['semanas']) : '—';
+                    $semanas   = ($opciones && !empty($opciones['semanas'])) ? cuna_resumen_dias($opciones['semanas']) : '—';
                     $matinal   = ($opciones['matinal'] ?? 'No') === 'Sí';
                     $comedor   = ($opciones['comedor'] ?? 'No') === 'Sí';
                     $nino      = trim($ins['nino_nombre'] . ' ' . $ins['nino_apellidos']);
