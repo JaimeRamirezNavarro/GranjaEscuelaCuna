@@ -359,4 +359,35 @@ class AuthController
         header('Location: ' . $target);
         exit;
     }
+
+    // Muestra de nuevo el QR del 2FA ya configurado (para añadir otro móvil).
+    public function adminQr(): void
+    {
+        admin_require_login();
+        global $pdo;
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verify_csrf()) {
+            $_SESSION['error'] = 'Acción no permitida. Vuelve a intentarlo desde el panel.';
+            header('Location: admin.php');
+            exit;
+        }
+
+        $stmt = $pdo->prepare("SELECT usuario, totp_secret FROM usuarios WHERE usuario = :u");
+        $stmt->execute([':u' => $_SESSION['admin_username'] ?? '']);
+        $user = $stmt->fetch();
+
+        $secret = $user ? Crypto::decrypt((string) $user['totp_secret']) : '';
+        if (!$secret || str_starts_with($secret, 'enc:v1:')) {
+            $_SESSION['error'] = 'No hay un 2FA configurado para este usuario.';
+            header('Location: admin.php');
+            exit;
+        }
+
+        $qrUri = Totp::provisioningUri($secret, (string) $user['usuario'], 'Granja Escuela Cuna');
+
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+
+        require __DIR__ . '/../Views/auth/admin_qr.php';
+    }
 }

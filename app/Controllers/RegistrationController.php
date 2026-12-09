@@ -171,7 +171,7 @@ class RegistrationController
         }
     }
 
-    private function sendPaymentEmail(string $to, string $tutorNombre, string $ninoNombre, string $campamento, float $importe): void
+    public function sendPaymentEmail(string $to, string $tutorNombre, string $ninoNombre, string $campamento, float $importe): void
     {
         if (getenv('GRANJA_DISABLE_MAIL')) {
             return;

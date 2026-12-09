@@ -17,7 +17,7 @@ php -S localhost:8000      # from repo root; requires pdo_sqlite (+ mbstring)
 
 Public entrypoints stay at the repo root (stable URLs); they are thin wrappers that `require app/bootstrap.php` and dispatch to a controller. Internal code lives under `app/`, which `.htaccess` blocks from direct HTTP access.
 
-- **Entrypoints (root):** `index.php`, `navidad.php`, `easter.php`, `verano.php`, `legal.php`, `login.php`, `logout.php`, `cuenta.php`, `mis-inscripciones.php`, `admin.php`, `exportar.php`, `inscribir.php`, `oauth.php`, `oauth_callback.php`, `logout_padre.php`.
+- **Entrypoints (root):** `index.php`, `navidad.php`, `easter.php`, `verano.php`, `legal.php`, `login.php`, `logout.php`, `cuenta.php`, `mis-inscripciones.php`, `admin.php`, `admin_nuevo.php`, `admin_2fa_qr.php`, `exportar.php`, `inscribir.php`, `oauth.php`, `oauth_callback.php`, `logout_padre.php`.
 - **`app/bootstrap.php`** — loads config, session, security, OAuth, DB and registers the autoloader.
 - **`app/Controllers/`** — `PageController`, `AuthController`, `AdminController`, `RegistrationController`, `ExportController`.
 - **`app/Models/`** — `Database.php` (connection + migrations), `Inscripcion.php`, `Padre.php`, `Usuario.php`.
@@ -116,6 +116,8 @@ Checkbox names are load-bearing: keys starting with `sem`, `eDia`, `nSem`, `nDia
 - `GRANJA_ADMIN_PASSWORD` es obligatoria en producción. Si falta, `seed_admin()` genera una aleatoria en `data/.admin-password` (0600, fuera de Git y HTTP).
 - `APP_KEY` (32 bytes) cifra el secreto TOTP con AES-256-GCM (`app/Core/Crypto.php`). Si falta o cambia, el 2FA falla cerrado; recuperación: `php scripts/reset-2fa.php admin`.
 - Admin auth via `$_SESSION['admin_logged']`; start sessions only through `app/Core/session.php`; `login.php` calls `session_regenerate_id(true)` and rate-limits failed logins (5 attempts / 15 min per IP, `login_attempts` table).
+- Alta manual: `admin_nuevo.php` crea inscripciones sin cuenta de padre (`padre_id` NULL); permite elegir campamento, edición, días/semanas, servicios, estado e importe, y enviar o no el correo de pago.
+- El botón «QR Authenticator» (`admin_2fa_qr.php`, solo POST + CSRF, `no-store`) vuelve a mostrar el QR del secreto TOTP ya configurado para añadir otro móvil; no resetea el 2FA.
 - Admin login is **two-step**: password → TOTP (`app/Core/Totp.php`, `admin_2fa.php`). First login shows a QR (local `assets/vendor/qrcode.min.js`) and the manual secret; the secret is stored encrypted in `usuarios.totp_secret`. The pending step expires after 10 minutes and 2FA failures are rate-limited per user/IP in `twofa_attempts` (5 / 15 min).
 - Destructive admin actions (`delete`, `clear_camp`) and mutating ones (`set_estado`, `change_password`) are POST-only and validated with `verify_csrf()`; keep the hidden `csrf_token` field in their forms.
 - Never echo `PDOException` messages to clients — `error_log()` them.

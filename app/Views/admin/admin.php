@@ -49,6 +49,12 @@
                     <button type="button" @click="passwordModal = true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/50 text-white text-xs font-bold hover:bg-white/10 transition">
                         <i class="bi bi-key"></i> Contraseña
                     </button>
+                    <form method="post" action="admin_2fa_qr.php" class="inline-flex">
+                        <?php echo csrf_field(); ?>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/50 text-white text-xs font-bold hover:bg-white/10 transition">
+                            <i class="bi bi-qr-code"></i> QR Authenticator
+                        </button>
+                    </form>
                     <a href="logout.php" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-500 text-white text-xs font-extrabold shadow hover:bg-red-600 transition">
                         <i class="bi bi-power"></i> Salir
                     </a>
@@ -198,6 +204,9 @@
                 </div>
                 
                 <div class="flex flex-wrap gap-3">
+                    <a href="admin_nuevo.php?camp=<?php echo urlencode($camp_filter); ?>&ed=<?php echo urlencode((string) $ed_filter); ?>" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-600 text-white font-extrabold text-sm shadow-md hover:bg-primary-700 transition">
+                        <i class="bi bi-person-plus-fill text-lg"></i> Añadir niño
+                    </a>
                     <a href="exportar.php?q=<?php echo urlencode($search); ?>&camp=<?php echo urlencode($camp_filter); ?>&ed=<?php echo urlencode((string) $ed_filter); ?>&from=<?php echo urlencode($from); ?>&to=<?php echo urlencode($to); ?>&estado=<?php echo urlencode($estado_filter); ?>" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 text-white font-extrabold text-sm shadow-md hover:bg-primary-600 hover:scale-[1.01] active:scale-95 transition">
                         <i class="bi bi-file-earmark-excel-fill text-lg"></i> Descargar Excel (.xlsx)
                     </a>

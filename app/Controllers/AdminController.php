@@ -238,4 +238,177 @@ class AdminController
 
         require __DIR__ . '/../Views/admin/admin.php';
     }
+
+    // Alta manual de una inscripción desde el panel (teléfono, correo, presencial).
+    public function nuevo(): void
+    {
+        admin_require_login();
+        global $pdo;
+
+        $activa = cuna_campana();
+        $edicionesActuales = [
+            'Verano'  => cuna_anio_campana('Verano'),
+            'Navidad' => cuna_anio_campana('Navidad'),
+            'Easter'  => cuna_anio_campana('Easter'),
+        ];
+
+        $camp = isset($_GET['camp']) ? trim((string) $_GET['camp']) : $activa['campamento'];
+        if (!in_array($camp, ['Verano', 'Navidad', 'Easter'], true)) {
+            $camp = $activa['campamento'];
+        }
+        $ed = isset($_GET['ed']) && ctype_digit((string) $_GET['ed'])
+            ? (int) $_GET['ed']
+            : $edicionesActuales[$camp];
+
+        $error = '';
+        $old = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!verify_csrf()) {
+                $error = 'La sesión ha caducado. Recarga la página e inténtalo de nuevo.';
+            } else {
+                $old = $_POST;
+
+                $camp = trim((string) ($_POST['campamento'] ?? ''));
+                if (!in_array($camp, ['Verano', 'Navidad', 'Easter'], true)) {
+                    $camp = '';
+                }
+                $edicion = (int) ($_POST['edicion'] ?? 0);
+                $ed = $edicion;
+                $estado = (string) ($_POST['estado'] ?? 'pendiente');
+                $importe = (float) ($_POST['importe'] ?? cuna_importe());
+
+                $tutorNombre    = trim((string) ($_POST['tutorNombre'] ?? ''));
+                $tutorApellidos = trim((string) ($_POST['tutorApellidos'] ?? ''));
+                $tutorDNI       = strtoupper(trim((string) ($_POST['tutorDNI'] ?? '')));
+                $tutorTelefono  = trim((string) ($_POST['tutorTelefono'] ?? ''));
+                $tutorEmail     = filter_var(trim((string) ($_POST['tutorEmail'] ?? '')), FILTER_VALIDATE_EMAIL);
+                $ninoNombre     = trim((string) ($_POST['ninoNombre'] ?? ''));
+                $ninoApellidos  = trim((string) ($_POST['ninoApellidos'] ?? ''));
+                $ninoNacimiento = trim((string) ($_POST['ninoNacimiento'] ?? ''));
+                $alergias       = trim((string) ($_POST['alergias'] ?? ''));
+                $observaciones  = trim((string) ($_POST['observaciones'] ?? ''));
+                $autorizaImagen = !empty($_POST['autorizaImagen']) ? 1 : 0;
+                $matinal        = !empty($_POST['matinal']) ? 'Sí' : 'No';
+                $comedor        = !empty($_POST['comedor']) ? 'Sí' : 'No';
+                if ($camp === 'Navidad') {
+                    $matinal = 'No';
+                }
+
+                $semanas = [];
+                foreach ($_POST as $key => $value) {
+                    if (!is_string($value) || $value === '') {
+                        continue;
+                    }
+                    $esAsistencia = false;
+                    if ($camp === 'Navidad' && str_starts_with($key, 'nDia')) {
+                        $esAsistencia = true;
+                    } elseif ($camp === 'Verano' && str_starts_with($key, 'sem')) {
+                        $esAsistencia = true;
+                    } elseif ($camp === 'Easter' && (str_starts_with($key, 'eDia') || $key === 'eMes')) {
+                        $esAsistencia = true;
+                    }
+                    if ($esAsistencia) {
+                        $semanas[] = $value;
+                    }
+                }
+
+                if ($camp === '') {
+                    $error = 'Selecciona un campamento.';
+                } elseif ($edicion < 2000 || $edicion > 2100) {
+                    $error = 'La edición (año) no es válida.';
+                } elseif (!in_array($estado, ['pendiente', 'pagada', 'confirmada', 'anulada'], true)) {
+                    $error = 'El estado no es válido.';
+                } elseif ($importe < 0) {
+                    $error = 'El importe no puede ser negativo.';
+                } elseif ($tutorNombre === '' || mb_strlen($tutorNombre) > 100) {
+                    $error = 'Revisa el nombre del tutor.';
+                } elseif ($tutorApellidos === '' || mb_strlen($tutorApellidos) > 150) {
+                    $error = 'Revisa los apellidos del tutor.';
+                } elseif (!preg_match('/^[0-9]{8}[A-Za-z]$/', $tutorDNI)) {
+                    $error = 'El DNI del tutor no es válido (8 números y una letra).';
+                } elseif (!preg_match('/^[+0-9][0-9\s\-]{6,20}$/', $tutorTelefono)) {
+                    $error = 'El teléfono del tutor no es válido.';
+                } elseif (!$tutorEmail) {
+                    $error = 'El correo del tutor no es válido.';
+                } elseif ($ninoNombre === '' || mb_strlen($ninoNombre) > 100) {
+                    $error = 'Revisa el nombre del niño/a.';
+                } elseif ($ninoApellidos === '' || mb_strlen($ninoApellidos) > 150) {
+                    $error = 'Revisa los apellidos del niño/a.';
+                } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $ninoNacimiento)) {
+                    $error = 'La fecha de nacimiento no es válida.';
+                } elseif (!$semanas) {
+                    $error = 'Selecciona al menos un día o semana de asistencia.';
+                } elseif (mb_strlen($observaciones) > 1000) {
+                    $error = 'Las observaciones son demasiado largas (máximo 1000 caracteres).';
+                }
+
+                if ($error === '') {
+                    try {
+                        $dup = $pdo->prepare("SELECT id FROM inscripciones
+                            WHERE campamento = :camp AND edicion = :ed
+                              AND tutor_dni = :dni AND nino_nombre = :nn AND nino_apellidos = :na");
+                        $dup->execute([
+                            ':camp' => $camp,
+                            ':ed'   => $edicion,
+                            ':dni'  => $tutorDNI,
+                            ':nn'   => $ninoNombre,
+                            ':na'   => $ninoApellidos,
+                        ]);
+
+                        if ($dup->fetchColumn()) {
+                            $error = 'Ya existe una inscripción idéntica para este niño/a en esa edición.';
+                        } else {
+                            $opciones = [
+                                'semanas' => $semanas,
+                                'matinal' => $matinal,
+                                'comedor' => $comedor,
+                            ];
+
+                            $stmt = $pdo->prepare("INSERT INTO inscripciones
+                                (campamento, tutor_nombre, tutor_apellidos, tutor_dni, tutor_telefono, tutor_email,
+                                 nino_nombre, nino_apellidos, nino_nacimiento, alergias, observaciones, autoriza_imagen,
+                                 opciones, estado, padre_id, importe, edicion)
+                                VALUES
+                                (:campamento, :tutor_nombre, :tutor_apellidos, :tutor_dni, :tutor_telefono, :tutor_email,
+                                 :nino_nombre, :nino_apellidos, :nino_nacimiento, :alergias, :observaciones, :autoriza_imagen,
+                                 :opciones, :estado, NULL, :importe, :edicion)");
+
+                            $stmt->execute([
+                                ':campamento'      => $camp,
+                                ':tutor_nombre'    => $tutorNombre,
+                                ':tutor_apellidos' => $tutorApellidos,
+                                ':tutor_dni'       => $tutorDNI,
+                                ':tutor_telefono'  => $tutorTelefono,
+                                ':tutor_email'     => $tutorEmail,
+                                ':nino_nombre'     => $ninoNombre,
+                                ':nino_apellidos'  => $ninoApellidos,
+                                ':nino_nacimiento' => $ninoNacimiento,
+                                ':alergias'        => $alergias !== '' ? $alergias : 'Ninguna',
+                                ':observaciones'   => $observaciones !== '' ? $observaciones : null,
+                                ':autoriza_imagen' => $autorizaImagen,
+                                ':opciones'        => json_encode($opciones, JSON_UNESCAPED_UNICODE),
+                                ':estado'          => $estado,
+                                ':importe'         => $importe,
+                                ':edicion'         => $edicion,
+                            ]);
+
+                            if (!empty($_POST['enviar_correo']) && in_array($estado, ['pendiente', 'pagada'], true)) {
+                                (new RegistrationController())->sendPaymentEmail($tutorEmail, $tutorNombre, $ninoNombre, $camp, $importe);
+                            }
+
+                            $_SESSION['msg'] = 'Inscripción creada: ' . $ninoNombre . ' ' . $ninoApellidos . ' · ' . $camp . ' ' . $edicion . '.';
+                            header('Location: admin.php?camp=' . urlencode($camp) . '&ed=' . $edicion);
+                            exit;
+                        }
+                    } catch (PDOException $e) {
+                        error_log('AdminController (nuevo): ' . $e->getMessage());
+                        $error = 'No se pudo guardar la inscripción. Inténtalo de nuevo.';
+                    }
+                }
+            }
+        }
+
+        require __DIR__ . '/../Views/admin/nuevo.php';
+    }
 }
