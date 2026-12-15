@@ -1,159 +1,85 @@
-# Granja Escuela Cuna
+<p align="center">
+  <img src="img/logo-cuna.png" alt="Granja Escuela Cuna" width="300">
+</p>
 
-Sitio web + sistema de inscripción para los campamentos infantiles (Verano, Navidad y Easter) de **Granja Escuela Cuna**. PHP + SQLite, sin frameworks.
+<h1 align="center">Granja Escuela Cuna</h1>
 
-## Requisitos
+<p align="center">
+  Web y sistema de inscripciones para los campamentos infantiles de Granja Escuela Cuna.
+</p>
 
-- PHP 8+ con extensiones `pdo_sqlite` y `mbstring` (opcional: `zip` para exportar a `.xlsx`).
-- Node.js + npm (solo para recompilar Tailwind y las islas React; los assets compilados ya están incluidos en `assets/` y `assets/dist/`).
+---
 
-## Puesta en marcha
+## ¿Qué es?
 
-```sh
-cp .env.example .env
-# Edita .env: GRANJA_ADMIN_PASSWORD y APP_KEY son obligatorios en producción
-chmod 600 .env
-php -S localhost:8000      # desde la raíz del proyecto
-```
+Granja Escuela Cuna es un espacio educativo en plena naturaleza para niños y niñas de 3 a 12 años. Este proyecto reúne en un mismo sitio la **web pública de la granja** y el **sistema de inscripciones** de sus campamentos de Verano, Navidad y Easter.
 
-Abre `http://localhost:8000/index.php`. La base de datos `database.sqlite` se crea automáticamente en la primera petición.
+La idea es sencilla: que una familia pueda conocer los campamentos y apuntar a su hijo o hija en pocos pasos, y que el equipo de la granja tenga un panel claro para organizar las plazas, los pagos y la información de cada participante.
 
-### Variables de entorno
+## La web
 
-Todo lo sensible vive en `.env` (ignorado por Git):
+- Portada con el campamento más próximo destacado.
+- Una página para cada campamento: fechas, horarios, precios, actividades y servicios.
+- Información legal, política de privacidad y aviso de cookies.
+- Diseño propio, cómodo en móvil y ordenador.
+- El estilo se adapta a la estación: azul en invierno, verde en primavera y cálido en verano.
 
-| Variable | Uso |
-|---|---|
-| `GRANJA_ADMIN_PASSWORD` | Contraseña inicial del admin. Si falta, se genera una aleatoria en `data/.admin-password` (0600). |
-| `APP_KEY` | Clave de 32 bytes para cifrar el secreto TOTP. Genera con `openssl rand -base64 32`. |
-| `APP_URL` | URL pública, para OAuth y enlaces de correo. |
-| `CUNA_IMPORTE`, `CUNA_IBAN`, `CUNA_TITULAR` | Datos de pago. |
-| `GOOGLE_CLIENT_ID/SECRET` | Acceso de padres con Google (obligatorio para inscribir). |
-| `MAIL_FROM`, `MAIL_FROM_NAME` | Remitente de los correos (`cuna@granjaescuela.com`). |
-| `GRANJA_DISABLE_MAIL` | `1` para no enviar correos en local. |
-| `TRUST_PROXY` | `1` solo detrás de un proxy de confianza; si no, se usa `REMOTE_ADDR`. |
-| `DB_PATH` | Ruta alternativa de SQLite (opcional). |
+## Para las familias
 
-### Acceso al panel
+- **Acceso con Google**: no hay que recordar otra contraseña.
+- **Inscripción online**: se eligen los días o semanas, el aula matinal o el comedor y se añaden observaciones.
+- **Días sueltos**: si solo se necesita algún día, se indica en el formulario para que la granja lo tenga en cuenta.
+- **Correo de confirmación**: al inscribirse llega un mensaje con el importe y los datos para hacer la transferencia.
+- **Mis inscripciones**: cada familia puede consultar el estado de su reserva y los datos de pago cuando quiera.
+- **Autorización de imágenes**: se pregunta de forma clara y la respuesta queda registrada.
 
-- URL: `http://localhost:8000/login.php`
-- Usuario: `admin`
-- Contraseña: la de `GRANJA_ADMIN_PASSWORD` en `.env`. Si no la defines, se genera una aleatoria en `data/.admin-password`.
-- **2FA obligatorio**: en el primer acceso se muestra un **QR** (generado localmente) para escanearlo con **Google Authenticator** (o la clave manual) y se pide un código de 6 dígitos. En los accesos siguientes se pedirá ese código.
-- Si pierdes el dispositivo, desactiva el 2FA desde el servidor con `php scripts/reset-2fa.php admin` y vuelve a configurarlo.
-- Si cambias o pierdes `APP_KEY`, el secreto TOTP no se puede descifrar y el acceso falla cerrado: restablece el 2FA con el script anterior.
+## Para el equipo de la granja
 
-### Cuentas de padres (inscripción)
+El panel de administración es privado. Desde él se puede:
 
-Para inscribir a un niño es **obligatorio iniciar sesión** como padre/tutor en `cuenta.php` con **Google**. No hay registro con email/contraseña. La inscripción (`inscribir.php`) rechaza peticiones sin sesión.
+- Ver las inscripciones separadas por **campamento y edición** (por ejemplo, Navidad 2026 o Verano 2027).
+- Cambiar el estado de cada inscripción: pendiente, pagada, confirmada o anulada.
+- Buscar por nombre, DNI, teléfono o correo y filtrar por fechas o estado.
+- Descargar las inscripciones en Excel.
+- **Añadir un niño o niña manualmente**, para altas por teléfono, correo o en persona.
+- Consultar los días o semanas elegidos, los servicios, las alergias, las observaciones y si la familia autoriza el uso de imágenes.
+- Proteger el acceso con verificación en dos pasos y añadir otro móvil escaneando de nuevo el código.
 
-Variables de entorno para el acceso social:
+## Cómo funciona una inscripción
 
-```sh
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-APP_URL=https://tudominio.com
-```
+1. La familia entra en la web y elige el campamento.
+2. Inicia sesión con su cuenta de Google.
+3. Rellena los datos del tutor y del niño o niña y selecciona días o semanas y servicios.
+4. Envía la solicitud.
+5. Recibe un correo con las instrucciones para hacer la transferencia.
+6. El equipo comprueba el pago y actualiza el estado; la familia puede seguirlo desde su cuenta.
 
-En Google Cloud Console añade como URI de redirección `{APP_URL}/oauth_callback.php`. Si no configuras Google, el botón devuelve un aviso de "aún no configurado".
+## Campamentos
 
-### Pago y estado de la inscripción
+- **Verano**: campamento de verano por semanas, con actividades en la naturaleza.
+- **Navidad**: campamento de invierno, con días sueltos o semanas completas.
+- **Easter**: campamento de Semana Santa, de pocos días.
 
-Al inscribirse, el padre recibe un correo con el importe y el IBAN para la transferencia. Puede seguir el estado en `mis-inscripciones.php` (también desde "Mis inscripciones" en el menú): `pendiente` → `pagada` → `confirmada`, o `anulada`. El admin cambia el estado desde el panel (`admin.php`), que además permite filtrar por estado y exportar.
+La web se adapta sola a la temporada: destaca el campamento más próximo, actualiza el año de la edición y cambia su estilo. Así no hay que retocar la portada cada vez que empieza una nueva campaña.
 
-Configura el pago en `.env`:
+## Seguridad y privacidad
 
-```sh
-CUNA_IMPORTE=50
-CUNA_IBAN=            # IBAN real; si se deja vacío, el correo pide contactar con la granja
-CUNA_TITULAR=Granja Escuela Cuna
-```
+- Las familias acceden con Google; no se almacenan contraseñas de padres y madres.
+- El panel del equipo está protegido con contraseña y verificación en dos pasos, y la sesión caduca por inactividad.
+- Cada familia solo puede ver sus propias inscripciones.
+- Los formularios están protegidos frente a envíos automáticos y manipulaciones externas.
+- La autorización de uso de imágenes se guarda junto a cada inscripción.
+- Los datos de las inscripciones se almacenan en un servidor propio.
 
-## Seguridad
+## Sobre el proyecto
 
-Revisa **`SECURITY.md`** para el aviso crítico de PHP de octubre de 2026 (**CVE-2026-109618 / CVE-2026-109619**, "PHP2Shell") y las versiones parcheadas. El proyecto incluye `.user.ini` con mitigaciones para PHP-FPM/CGI, pero **la solución principal es actualizar PHP** (8.5.12+ / 8.4.27+ / 8.3.36+ / 8.2.35+).
+Proyecto hecho a medida para Granja Escuela Cuna, sin plantillas ni gestores de contenido. Está construido con PHP y SQLite en el servidor, Tailwind CSS para el diseño y pequeños componentes interactivos en la portada. Las fuentes, iconos e imágenes se sirven desde el propio sitio, sin depender de servicios externos de terceros.
 
-Además: contraseñas con `password_hash`, CSRF, 2FA TOTP para el admin, consultas preparadas y errores internos solo en el log.
+## Contacto
 
-## Estructura (MVC)
+- Web: [cuna.jrnserver.com](https://cuna.jrnserver.com)
+- Correo: [cuna@granjaescuela.com](mailto:cuna@granjaescuela.com)
 
-```
-app/
-  bootstrap.php            Arranque: config, sesión, OAuth, DB y autoload
-  config/config.php        Importe, IBAN, estados, helpers
-  Core/                    session, security, parent_auth, oauth
-  Models/                  Database, Inscripcion, Padre, Usuario
-  Controllers/             Page, Auth, Admin, Registration, Export
-  Views/
-    layouts/               head, nav, footer, cookies, gate
-    pages/                 index, navidad, easter, verano, legal
-    auth/                  login, cuenta, mis-inscripciones
-    admin/                 admin
-  migrations/              Migraciones SQL
-assets/                    tailwind.css, ui-enhancements.*, forms.js, gallery-preview.js, video/
-img/                       Fotografías
-src/                       Fuente de Tailwind
-scripts/                   smoke.sh, backup.sh
-*.php (raíz)               Entrypoints finos -> Controladores
-```
+---
 
-Las URLs públicas no cambian: la raíz solo contiene entrypoints que llaman a los controladores.
-
-- **Páginas públicas:** `index.php`, `navidad.php`, `easter.php`, `verano.php`, `legal.php`.
-- **Área de padres:** `cuenta.php`, `mis-inscripciones.php`, `logout_padre.php`.
-- **Panel:** `login.php`, `admin.php`, `logout.php`, `exportar.php`.
-- **Backend:** `app/Models/Database.php` (conexión/migraciones), `inscribir.php` (alta de inscripciones).
-
-## Rendimiento (≈100 usuarios)
-
-- SQLite en modo **WAL** + `busy_timeout`, y **índices** en las columnas consultadas.
-- Las **migraciones solo se ejecutan cuando cambia la versión** (marcador en `data/.schema-version`), no en cada petición.
-- Assets con **caché larga** y `?v=filemtime`; compresión gzip y cabeceras de caché en `.htaccess`.
-- `app/`, `data/`, `scripts/` y `src/` quedan **bloqueados por `.htaccess`** (no accesibles por URL).
-- Recomendado en producción: **PHP-FPM + OPcache** y servir con **HTTP/2**. Para muchas más de 100 personas simultáneas, valora migrar a MySQL/MariaDB.
-
-## Temporada automática
-
-El texto del plazo de preinscripción de la portada, el año de cada campamento, el copyright y la fecha legal **cambian solos según la fecha** (incluido el cálculo real de la Semana Santa). No hay que editar años a mano:
-
-- Enero → Domingo de Ramos: preinscripción de **Easter**.
-- Semana Santa: **Easter** en marcha.
-- Después de Pascua → junio: preinscripción de **Verano**.
-- Julio–agosto: **Verano** en marcha.
-- Septiembre–noviembre: preinscripción de **Navidad**.
-- Diciembre: **Navidad** en marcha.
-
-El **color de fondo** también cambia con la temporada: invierno **azul**, Easter **verde** y verano **naranja/rojo**. Las páginas de cada campamento mantienen siempre su propio color.
-
-## Comandos
-
-```sh
-php -l archivo.php              # lint de un archivo
-php scripts/migrate.php         # aplicar migraciones pendientes
-./scripts/smoke.sh              # test de humo
-./scripts/backup.sh             # backup de SQLite
-npm install                     # instalar dependencias de build
-npm run build                   # compilar Tailwind + islas React (Vite)
-npm run build:css               # solo Tailwind -> assets/tailwind.css
-npm run dev                     # Vite en desarrollo (HMR)
-npm run watch:css               # recompilar Tailwind al guardar cambios
-```
-
-Para desarrollo con React: `npm run dev` en una terminal y `VITE_DEV=1 php -S localhost:8000` en otra.
-
-**Despliegue completo:** ver [`DEPLOY.md`](DEPLOY.md).
-
-## Notas de despliegue
-
-- En Apache, `.htaccess` protege `.env`, `database.sqlite`, fuerza HTTPS, añade HSTS/CSP y bloquea `app/`, `data/`, `scripts/` y `resources/`. Necesita `AllowOverride All`.
-- Fuentes, Bootstrap Icons y Alpine se sirven desde `assets/`; no hay CDNs de terceros.
-- `robots.txt` y `sitemap.xml` son dinámicos (`robots.php`, `sitemap.php`) y usan `APP_URL`.
-- El formulario envía un correo de confirmación con `mail()`; define `GRANJA_DISABLE_MAIL=1` para desactivarlo si no hay MTA configurado.
-- La exportación usa `.xlsx` si la extensión `zip` está disponible; si no, cae a CSV.
-- Backup: `DB_PATH`, `BACKUP_DIR`, `BACKUP_REMOTE` y `BACKUP_KEEP_DAYS`; ver `DEPLOY.md`.
-
-## Seguridad
-
-- Acciones destructivas del panel protegidas por CSRF (`includes/security.php`).
-- Login con protección anti fuerza bruta (5 intentos / 15 min por IP).
-- Los errores de base de datos se registran en el log de PHP y nunca se muestran al usuario.
+<p align="center">© Granja Escuela Cuna</p>
