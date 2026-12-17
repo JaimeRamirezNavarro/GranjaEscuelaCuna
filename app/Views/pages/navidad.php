@@ -171,8 +171,8 @@ require __DIR__ . '/../layouts/head.php';
                                     <input type="text" name="tutorApellidos" required value="<?php echo htmlspecialchars($padre['apellidos'] ?? ''); ?>" class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-winter-500 focus:outline-none transition">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-600 mb-1">DNI</label>
-                                    <input type="text" name="tutorDNI" required pattern="[0-9]{8}[A-Za-z]{1}" class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-winter-500 focus:outline-none transition">
+                                    <label class="block text-sm font-bold text-gray-600 mb-1">DNI / NIE</label>
+                                    <input type="text" name="tutorDNI" title="Ejemplo: 12345678A o X1234567L" maxlength="9" required pattern="([0-9]{8}[A-Za-z]|[A-Za-z][0-9]{7}[A-Za-z0-9])" class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-winter-500 focus:outline-none transition">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-bold text-gray-600 mb-1">Teléfono</label>

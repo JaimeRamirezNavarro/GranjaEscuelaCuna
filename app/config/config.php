@@ -59,6 +59,14 @@ function cuna_resumen_dias(array $items): string
     return implode(' · ', $partes);
 }
 
+// Documento del tutor: DNI (8 dígitos + letra) o NIE/NIF que empieza por letra
+// (letra + 7 dígitos + letra o dígito), p. ej. 12345678A o X1234567L.
+function cuna_documento_valido(string $doc): bool
+{
+    $doc = strtoupper(trim($doc));
+    return (bool) preg_match('/^([0-9]{8}[A-Z]|[A-Z][0-9]{7}[A-Z0-9])$/', $doc);
+}
+
 function cuna_is_https(): bool
 {
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {

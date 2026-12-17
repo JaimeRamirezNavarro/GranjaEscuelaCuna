@@ -83,7 +83,7 @@ class RegistrationController
         if (!in_array($campamento, ['Verano', 'Navidad', 'Easter'], true)) $errors[] = 'campamento';
         if ($tutorNombre === '' || mb_strlen($tutorNombre) > 100) $errors[] = 'tutorNombre';
         if ($tutorApellidos === '' || mb_strlen($tutorApellidos) > 150) $errors[] = 'tutorApellidos';
-        if (!preg_match('/^[0-9]{8}[A-Za-z]$/', $tutorDNI)) $errors[] = 'tutorDNI';
+        if (!cuna_documento_valido($tutorDNI)) $errors[] = 'tutorDNI';
         if (!preg_match('/^[+0-9][0-9\s\-]{6,20}$/', $tutorTelefono)) $errors[] = 'tutorTelefono';
         if (!$tutorEmail) $errors[] = 'tutorEmail';
         if ($ninoNombre === '' || mb_strlen($ninoNombre) > 100) $errors[] = 'ninoNombre';

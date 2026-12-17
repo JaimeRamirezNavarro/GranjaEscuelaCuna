@@ -118,7 +118,7 @@ $edVal = (int) ($old['edicion'] ?? $ed);
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-600 mb-1">DNI / NIE</label>
-                        <input type="text" name="tutorDNI" value="<?php echo $val('tutorDNI'); ?>" required pattern="[0-9]{8}[A-Za-z]{1}" title="Ejemplo: 12345678A" class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-primary-500 focus:outline-none transition">
+                        <input type="text" name="tutorDNI" value="<?php echo $val('tutorDNI'); ?>" required pattern="([0-9]{8}[A-Za-z]|[A-Za-z][0-9]{7}[A-Za-z0-9])" title="Ejemplo: 12345678A o X1234567L" class="w-full rounded-2xl border-2 border-gray-200 p-3 text-sm focus:border-primary-500 focus:outline-none transition">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-600 mb-1">Teléfono</label>

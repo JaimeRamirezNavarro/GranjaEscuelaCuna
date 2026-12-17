@@ -325,8 +325,8 @@ class AdminController
                     $error = 'Revisa el nombre del tutor.';
                 } elseif ($tutorApellidos === '' || mb_strlen($tutorApellidos) > 150) {
                     $error = 'Revisa los apellidos del tutor.';
-                } elseif (!preg_match('/^[0-9]{8}[A-Za-z]$/', $tutorDNI)) {
-                    $error = 'El DNI del tutor no es válido (8 números y una letra).';
+                } elseif (!cuna_documento_valido($tutorDNI)) {
+                    $error = 'El DNI/NIE del tutor no es válido (ej.: 12345678A o X1234567L).';
                 } elseif (!preg_match('/^[+0-9][0-9\s\-]{6,20}$/', $tutorTelefono)) {
                     $error = 'El teléfono del tutor no es válido.';
                 } elseif (!$tutorEmail) {
